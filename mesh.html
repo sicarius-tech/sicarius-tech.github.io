@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tactical Sensor Possibilities & Spider Mesh 915MHz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #050a07;
+      --grid-green: #38e07b;
+      --glow-green: rgba(56, 224, 123, 0.4);
+      --hud-teal: #00f2fe;
+      --laser-red: #ef4444;
+      --mesh-purple: #c084fc;
+      --hud-border: rgba(56, 224, 123, 0.25);
+      --font-mono: 'JetBrains Mono', monospace;
+      --font-sans: 'Inter', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: #e0f0e8;
+      font-family: var(--font-sans);
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    #webgl-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .crt-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      background: linear-gradient(
+        rgba(18, 25, 20, 0) 50%,
+        rgba(0, 0, 0, 0.25) 50%
+      );
+      background-size: 100% 4px;
+      opacity: 0.5;
+    }
+
+    .vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+      background: radial-gradient(circle at center, transparent 48%, rgba(2, 6, 4, 0.88) 100%);
+    }
+
+    /* Minimal HUD */
+    .hud-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 36px;
+    }
+
+    .pointer-auto {
+      pointer-events: auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .header .sub-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      color: #4ade80;
+      text-transform: uppercase;
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      padding: 5px 14px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sub-badge .live-dot {
+      width: 6px;
+      height: 6px;
+      background: #22c55e;
+      border-radius: 50%;
+      box-shadow: 0 0 6px rgba(34, 197, 94, 0.6);
+    }
+
+    .header h1 {
+      font-size: 2.0rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: #94a3b8;
+      line-height: 1.15;
+    }
+
+    .header h1 span {
+      color: #38e07b;
+      font-weight: 600;
+    }
+
+    /* Top Right Controls */
+    .top-right-controls {
+      position: absolute;
+      top: 28px;
+      right: 36px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .hud-btn {
+      background: rgba(8, 20, 14, 0.7);
+      border: 1px solid var(--hud-border);
+      color: #94a3b8;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-btn:hover {
+      background: rgba(34, 197, 94, 0.15);
+      border-color: #4ade80;
+      color: #ffffff;
+      box-shadow: 0 0 15px rgba(34, 197, 94, 0.25);
+    }
+
+    .hud-btn.active {
+      background: rgba(34, 197, 94, 0.25);
+      border-color: var(--grid-green);
+      color: #4ade80;
+    }
+
+    .hud-btn.active-purple {
+      background: rgba(168, 85, 247, 0.25);
+      border-color: #c084fc;
+      color: #e9d5ff;
+      box-shadow: 0 0 15px rgba(168, 85, 247, 0.35);
+    }
+
+    .hud-btn.active-yellow {
+      background: rgba(234, 179, 8, 0.25);
+      border-color: #eab308;
+      color: #fef08a;
+      box-shadow: 0 0 15px rgba(234, 179, 8, 0.4);
+    }
+
+    /* Custom dark scrollbar for Editor Drawer */
+    #editor-drawer::-webkit-scrollbar {
+      width: 6px;
+    }
+    #editor-drawer::-webkit-scrollbar-track {
+      background: rgba(3, 10, 6, 0.95);
+      border-radius: 4px;
+    }
+    #editor-drawer::-webkit-scrollbar-thumb {
+      background: rgba(234, 179, 8, 0.4);
+      border-radius: 4px;
+    }
+    #editor-drawer {
+      position: absolute;
+      top: 90px;
+      left: 36px;
+      width: 320px;
+      max-height: calc(100vh - 180px);
+      background: rgba(5, 14, 10, 0.92);
+      border: 1px solid #eab308;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.8), 0 0 20px rgba(234, 179, 8, 0.2);
+      border-radius: 8px;
+      backdrop-filter: blur(14px);
+      padding: 16px;
+      font-family: var(--font-mono);
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 35;
+      overflow-y: auto;
+    }
+
+    #editor-drawer.visible {
+      display: flex;
+    }
+
+    #editor-drawer h3 {
+      font-size: 12px;
+      color: #eab308;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(234, 179, 8, 0.25);
+      padding-bottom: 8px;
+    }
+
+    .editor-sensor-item {
+      background: rgba(15, 28, 20, 0.7);
+      border: 1px solid rgba(56, 224, 123, 0.2);
+      border-radius: 6px;
+      padding: 10px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .editor-sensor-item:hover, .editor-sensor-item.selected {
+      border-color: #eab308;
+      background: rgba(234, 179, 8, 0.12);
+    }
+
+    .editor-sensor-item .item-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #a7f3d0;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .editor-sensor-item .item-coords {
+      font-size: 10px;
+      color: #94a3b8;
+      display: flex;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: #eab308;
+      height: 4px;
+      cursor: ew-resize;
+    }
+
+    .editor-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .editor-actions button {
+      flex: 1;
+      padding: 6px 10px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      background: rgba(234, 179, 8, 0.15);
+      border: 1px solid #eab308;
+      color: #fef08a;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .editor-actions button:hover {
+      background: rgba(234, 179, 8, 0.35);
+      color: #ffffff;
+    }
+
+    /* Bottom Status Bar */
+    .bottom-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      width: 100%;
+    }
+
+    .legend-panel {
+      background: rgba(5, 14, 10, 0.85);
+      border: 1px solid var(--hud-border);
+      backdrop-filter: blur(12px);
+      border-radius: 8px;
+      padding: 12px 18px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      display: flex;
+      gap: 18px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #94a3b8;
+    }
+
+    .legend-color {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+    }
+
+    .legend-color.tripwall { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
+    .legend-color.spider-mesh { background: #c084fc; box-shadow: 0 0 6px #c084fc; }
+    .legend-color.seismic-road { background: #38bdf8; box-shadow: 0 0 6px #38bdf8; }
+    .legend-color.seismic-field { background: #00f2fe; box-shadow: 0 0 6px #00f2fe; }
+
+    .bottom-instructions {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #64748b;
+      letter-spacing: 0.05em;
+      text-align: right;
+    }
+
+    /* Modular Tactical Badges */
+    .tactical-node-badge {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      font-weight: 500;
+      color: #d1fae5;
+      background: rgba(4, 20, 14, 0.88);
+      border: 1px solid rgba(56, 224, 123, 0.55);
+      border-radius: 6px;
+      padding: 4px 10px;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 0 16px rgba(0, 0, 0, 0.8), 0 0 10px rgba(56, 224, 123, 0.2);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 20;
+    }
+
+    .tactical-node-badge.red-badge {
+      color: #fecaca;
+      border-color: rgba(239, 68, 68, 0.6);
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.25);
+    }
+
+    .tactical-node-badge.blue-badge {
+      color: #bae6fd;
+      border-color: rgba(56, 189, 248, 0.6);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
+    }
+
+    .tactical-node-badge.teal-badge {
+      color: #a5f3fc;
+      border-color: rgba(6, 182, 212, 0.65);
+      box-shadow: 0 0 14px rgba(6, 182, 212, 0.25);
+    }
+
+    .tactical-node-badge:hover, .tactical-node-badge.dragging {
+      border-color: #eab308;
+      background: rgba(234, 179, 8, 0.25);
+      color: #fef08a;
+      transform: translate(-50%, -55%) scale(1.1);
+      box-shadow: 0 0 25px rgba(234, 179, 8, 0.6);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="canvas-container" style="position: absolute; inset: 0;">
+    <canvas id="webgl-canvas"></canvas>
+  </div>
+
+  <div class="crt-overlay"></div>
+  <div class="vignette"></div>
+
+  <div id="labels-container" style="position: absolute; inset: 0; pointer-events: none; z-index: 15; display: none;"></div>
+
+  <!-- Left Side Interactive Sensor Position Editor -->
+  <div id="editor-drawer" class="pointer-auto">
+    <h3>
+      <span>SEISMIC POSITION EDITOR</span>
+      <span style="font-size: 10px; color: #a7f3d0;" id="editor-status">READY</span>
+    </h3>
+    <p style="font-size: 10px; color: #94a3b8; line-height: 1.4;">
+      Select or drag any seismic sensor across the terrain. Position, altitude and 915MHz Spider Mesh connections update in real-time.
+    </p>
+    <div id="editor-sensor-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+    <div class="editor-actions">
+      <button id="btn-export-json">EXPORT POSITIONS</button>
+      <button id="btn-reset-positions">RESET DEFAULTS</button>
+    </div>
+  </div>
+
+  <!-- Tactical HUD Layer -->
+  <div class="hud-layer">
+    <div class="header">
+      <div class="sub-badge pointer-auto">
+        <span class="live-dot"></span>
+        <span>TACTICAL C4ISR · DARK MESH & 915MHZ SPIDER MESH</span>
+      </div>
+      <h1>Tactical Sensor Possibilities<br><span>Interactive Seismic Placement & Spider Mesh</span></h1>
+    </div>
+
+    <!-- Top Right Controls -->
+    <div class="top-right-controls pointer-auto">
+      <button class="hud-btn" id="btn-toggle-editor" title="Open Interactive Seismic Position Editor">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        SEISMIC EDITOR: OFF
+      </button>
+      <button class="hud-btn active-purple" id="btn-toggle-mesh" title="Toggle 915MHz Spider Mesh Network">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="6" r="2"/><circle cx="20" cy="6" r="2"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="18" r="2"/><line x1="6" y1="7" x2="10" y2="10"/><line x1="18" y1="7" x2="14" y2="10"/><line x1="6" y1="17" x2="10" y2="14"/><line x1="18" y1="17" x2="14" y2="14"/></svg>
+        SPIDER MESH: ON
+      </button>
+      <button class="hud-btn active" id="btn-toggle-badges" title="Enable / Disable Sensor Overlay Labels">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        LABELS: ON
+      </button>
+      <button class="hud-btn" id="btn-toggle-rotate">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+        AUTO-ORBIT
+      </button>
+      <button class="hud-btn" id="btn-reset-view">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        RESET
+      </button>
+    </div>
+
+    <!-- Bottom Info / Legend -->
+    <div class="bottom-bar">
+      <div class="legend-panel pointer-auto">
+        <div class="legend-item">
+          <span class="legend-color tripwall"></span>
+          <span>DISPERSED LASER TRIP WALLS</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-color spider-mesh"></span>
+          <span>915MHz SPIDER MESH</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-color seismic-road"></span>
+          <span>ROAD SEISMIC</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-color seismic-field"></span>
+          <span>OPEN FIELD SEISMIC</span>
+        </div>
+      </div>
+
+      <div class="bottom-instructions">
+        [ LEFT DRAG ] ORBIT CAM &nbsp;•&nbsp; [ SCROLL ] ZOOM &nbsp;•&nbsp; [ DRAG SENSOR SLIDERS / LABELS ] REPOSITION
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <script>
+    // --- Configuration & Constants ---
+    const TERRAIN_SIZE = 140;
+    const TERRAIN_SEGMENTS = 140;
+
+    const FLAT_LEVEL_Y = 1.2;
+    const ROAD_HALF_WIDTH = 2.4;
+    const MAX_HILL_HEIGHT = 5.2;
+
+    // --- Scene Setup ---
+    const canvas = document.getElementById('webgl-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x040b07, 1.0);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x040b07);
+    scene.fog = new THREE.FogExp2(0x040b07, 0.012);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.5, 1000);
+    camera.position.set(-8, 28, 76);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.maxPolarAngle = Math.PI / 2 - 0.04;
+    controls.minDistance = 15;
+    controls.maxDistance = 190;
+    controls.target.set(0, 3.0, 0);
+
+    function getRoadX(z) {
+      return Math.sin(z * 0.065) * 11.0 + Math.sin(z * 0.12) * 3.5;
+    }
+
+    const HOUSE_CONFIGS = [
+      { id: 'house-1', x: -9.0, z: 12.0, rot: 0.35, scale: 1.05, lotRadius: 5.5 },
+      { id: 'house-2', x: 13.0, z: -1.0, rot: -0.4, scale: 1.15, lotRadius: 5.8 },
+      { id: 'house-3', x: 2.0, z: -15.0, rot: 0.15, scale: 1.0, lotRadius: 5.2 }
+    ];
+
+    function getRawLandscapeElevation(x, z) {
+      const wave1 = Math.sin(x * 0.035 + 0.8) * Math.cos(z * 0.03 + 0.5) * 1.8;
+      const wave2 = Math.cos(x * 0.05 - 1.0) * Math.sin(z * 0.04) * 1.2;
+      const wave3 = Math.sin(x * 0.08) * Math.cos(z * 0.08) * 0.5;
+
+      let gentleBg = 0;
+      if (z < -10) {
+        const bgDist = Math.min(1.0, (-10 - z) / 35);
+        gentleBg = Math.pow(bgDist, 1.2) * 2.8 + Math.sin(x * 0.05) * 0.8;
+      }
+
+      let raw = 2.4 + wave1 + wave2 + wave3 + gentleBg;
+      return Math.min(MAX_HILL_HEIGHT, Math.max(0.6, raw));
+    }
+
+    function getElevation(x, z) {
+      const rx = getRoadX(z);
+      const distToRoad = Math.abs(x - rx);
+
+      if (distToRoad <= ROAD_HALF_WIDTH) return FLAT_LEVEL_Y;
+
+      for (const h of HOUSE_CONFIGS) {
+        if (Math.hypot(x - h.x, z - h.z) <= h.lotRadius) return FLAT_LEVEL_Y;
+      }
+
+      for (const h of HOUSE_CONFIGS) {
+        if (Math.abs(z - h.z) <= 3.2) {
+          const minX = Math.min(h.x, rx);
+          const maxX = Math.max(h.x, rx);
+          if (x >= minX - 0.5 && x <= maxX + 0.5) return FLAT_LEVEL_Y;
+        }
+      }
+
+      let minFlatDist = distToRoad - ROAD_HALF_WIDTH;
+      for (const h of HOUSE_CONFIGS) {
+        const distToLot = Math.hypot(x - h.x, z - h.z) - h.lotRadius;
+        if (distToLot < minFlatDist) minFlatDist = distToLot;
+      }
+
+      const rawElev = getRawLandscapeElevation(x, z);
+      const transitionWidth = 14.0;
+      if (minFlatDist < transitionWidth) {
+        const t = Math.max(0, minFlatDist) / transitionWidth;
+        const smoothT = t * t * (3 - 2 * t);
+        return THREE.MathUtils.lerp(FLAT_LEVEL_Y, rawElev, smoothT);
+      }
+
+      return rawElev;
+    }
+
+    // --- Restored Original Dark Subtle Wireframe ---
+    const terrainGeo = new THREE.PlaneGeometry(TERRAIN_SIZE, TERRAIN_SIZE, TERRAIN_SEGMENTS, TERRAIN_SEGMENTS);
+    terrainGeo.rotateX(-Math.PI / 2);
+
+    const posAttr = terrainGeo.attributes.position;
+    for (let i = 0; i < posAttr.count; i++) {
+      const vx = posAttr.getX(i);
+      const vz = posAttr.getZ(i);
+      const vy = getElevation(vx, vz);
+      posAttr.setY(i, vy);
+    }
+    terrainGeo.computeVertexNormals();
+
+    const wireframeMat = new THREE.MeshBasicMaterial({
+      color: 0x247a47,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.65
+    });
+    const terrainWireframe = new THREE.Mesh(terrainGeo, wireframeMat);
+    scene.add(terrainWireframe);
+
+    const terrainSolidMat = new THREE.MeshBasicMaterial({
+      color: 0x030a06,
+      transparent: true,
+      opacity: 0.94,
+      depthWrite: true
+    });
+    const terrainSolid = new THREE.Mesh(terrainGeo, terrainSolidMat);
+    terrainSolid.position.y = -0.05;
+    scene.add(terrainSolid);
+
+    const contourEdges = new THREE.EdgesGeometry(terrainGeo, 24);
+    const contourMat = new THREE.LineBasicMaterial({
+      color: 0x38e07b,
+      transparent: true,
+      opacity: 0.22
+    });
+    const contourLines = new THREE.LineSegments(contourEdges, contourMat);
+    scene.add(contourLines);
+
+    // --- Flat Curving Road ---
+    function buildCurvingFlatRoad() {
+      const roadGroup = new THREE.Group();
+      const numSteps = 220;
+      const roadWidth = ROAD_HALF_WIDTH * 2;
+
+      const roadPointsLeft = [];
+      const roadPointsRight = [];
+      const centerDashes = [];
+
+      const zStart = 55;
+      const zEnd = -55;
+      const roadY = FLAT_LEVEL_Y + 0.04;
+
+      for (let i = 0; i <= numSteps; i++) {
+        const t = i / numSteps;
+        const z = THREE.MathUtils.lerp(zStart, zEnd, t);
+        const x = getRoadX(z);
+
+        const delta = 0.5;
+        const prevZ = z + delta;
+        const nextZ = z - delta;
+        const prevX = getRoadX(prevZ);
+        const nextX = getRoadX(nextZ);
+        const dx = nextX - prevX;
+        const dz = nextZ - prevZ;
+        const len = Math.hypot(dx, dz) || 1;
+        const nx = -dz / len;
+        const nz = dx / len;
+
+        const lx = x + nx * (roadWidth / 2);
+        const lz = z + nz * (roadWidth / 2);
+        const rx = x - nx * (roadWidth / 2);
+        const rz = z - nz * (roadWidth / 2);
+
+        roadPointsLeft.push(new THREE.Vector3(lx, roadY, lz));
+        roadPointsRight.push(new THREE.Vector3(rx, roadY, rz));
+
+        if (i % 2 === 0) {
+          centerDashes.push(new THREE.Vector3(x, roadY + 0.02, z));
+        }
+      }
+
+      const leftBorderGeo = new THREE.BufferGeometry().setFromPoints(roadPointsLeft);
+      const rightBorderGeo = new THREE.BufferGeometry().setFromPoints(roadPointsRight);
+      const roadLineMat = new THREE.LineBasicMaterial({
+        color: 0xf59e0b,
+        transparent: true,
+        opacity: 0.9,
+        linewidth: 2
+      });
+      roadGroup.add(new THREE.Line(leftBorderGeo, roadLineMat));
+      roadGroup.add(new THREE.Line(rightBorderGeo, roadLineMat));
+
+      const tiesGroup = new THREE.Group();
+      for (let i = 0; i < roadPointsLeft.length; i += 3) {
+        const tieGeo = new THREE.BufferGeometry().setFromPoints([
+          roadPointsLeft[i],
+          roadPointsRight[i]
+        ]);
+        const tieMat = new THREE.LineBasicMaterial({
+          color: 0xd97706,
+          transparent: true,
+          opacity: 0.35
+        });
+        tiesGroup.add(new THREE.Line(tieGeo, tieMat));
+      }
+      roadGroup.add(tiesGroup);
+
+      const centerGeo = new THREE.BufferGeometry().setFromPoints(centerDashes);
+      const centerMat = new THREE.LineDashedMaterial({
+        color: 0xfde68a,
+        dashSize: 1.2,
+        gapSize: 1.0,
+        transparent: true,
+        opacity: 0.95
+      });
+      const centerLine = new THREE.Line(centerGeo, centerMat);
+      centerLine.computeLineDistances();
+      roadGroup.add(centerLine);
+
+      scene.add(roadGroup);
+    }
+    buildCurvingFlatRoad();
+
+    // --- 3D Wireframe Houses ---
+    function createWireframeHouse(config) {
+      const { x, z, rot, scale = 1.0 } = config;
+      const houseGroup = new THREE.Group();
+      houseGroup.position.set(x, FLAT_LEVEL_Y, z);
+      houseGroup.rotation.y = rot;
+
+      const w = 4.8 * scale;
+      const h = 3.2 * scale;
+      const d = 5.2 * scale;
+      const roofH = 2.2 * scale;
+
+      const boxGeo = new THREE.BoxGeometry(w, h, d);
+      const boxEdges = new THREE.EdgesGeometry(boxGeo);
+      const houseMat = new THREE.LineBasicMaterial({
+        color: 0x67e8f9,
+        linewidth: 2,
+        transparent: true,
+        opacity: 0.95
+      });
+      const bodyMesh = new THREE.LineSegments(boxEdges, houseMat);
+      bodyMesh.position.y = h / 2;
+      houseGroup.add(bodyMesh);
+
+      const boxSolidMat = new THREE.MeshBasicMaterial({
+        color: 0x021318,
+        transparent: true,
+        opacity: 0.90
+      });
+      const bodySolid = new THREE.Mesh(boxGeo, boxSolidMat);
+      bodySolid.position.y = h / 2;
+      houseGroup.add(bodySolid);
+
+      const roofPoints = [
+        new THREE.Vector3(-w/2, h, d/2),
+        new THREE.Vector3(0, h + roofH, d/2),
+        new THREE.Vector3(w/2, h, d/2),
+        new THREE.Vector3(-w/2, h, d/2),
+
+        new THREE.Vector3(-w/2, h, -d/2),
+        new THREE.Vector3(0, h + roofH, -d/2),
+        new THREE.Vector3(w/2, h, -d/2),
+        new THREE.Vector3(-w/2, h, -d/2),
+
+        new THREE.Vector3(0, h + roofH, d/2),
+        new THREE.Vector3(0, h + roofH, -d/2),
+
+        new THREE.Vector3(-w/2, h, d/2),
+        new THREE.Vector3(-w/2, h, -d/2),
+        new THREE.Vector3(w/2, h, d/2),
+        new THREE.Vector3(w/2, h, -d/2)
+      ];
+      const roofGeo = new THREE.BufferGeometry().setFromPoints(roofPoints);
+      const roofMat = new THREE.LineBasicMaterial({
+        color: 0x38bdf8,
+        transparent: true,
+        opacity: 0.95
+      });
+      const roof = new THREE.Line(roofGeo, roofMat);
+      houseGroup.add(roof);
+
+      const doorGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(-0.7 * scale, 0, d/2 + 0.05),
+        new THREE.Vector3(-0.7 * scale, 1.8 * scale, d/2 + 0.05),
+        new THREE.Vector3(0.7 * scale, 1.8 * scale, d/2 + 0.05),
+        new THREE.Vector3(0.7 * scale, 0, d/2 + 0.05)
+      ]);
+      const door = new THREE.Line(doorGeo, new THREE.LineBasicMaterial({ color: 0x7dd3fc, opacity: 0.85 }));
+      houseGroup.add(door);
+
+      const winGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(1.1 * scale, 1.2 * scale, d/2 + 0.05),
+        new THREE.Vector3(1.1 * scale, 2.2 * scale, d/2 + 0.05),
+        new THREE.Vector3(1.9 * scale, 2.2 * scale, d/2 + 0.05),
+        new THREE.Vector3(1.9 * scale, 1.2 * scale, d/2 + 0.05),
+        new THREE.Vector3(1.1 * scale, 1.2 * scale, d/2 + 0.05)
+      ]);
+      const win = new THREE.Line(winGeo, new THREE.LineBasicMaterial({ color: 0x7dd3fc, opacity: 0.85 }));
+      houseGroup.add(win);
+
+      const basePoints = [
+        new THREE.Vector3(-w/2, 0.02, -d/2),
+        new THREE.Vector3(w/2, 0.02, -d/2),
+        new THREE.Vector3(w/2, 0.02, d/2),
+        new THREE.Vector3(-w/2, 0.02, d/2),
+        new THREE.Vector3(-w/2, 0.02, -d/2)
+      ];
+      const baseGeo = new THREE.BufferGeometry().setFromPoints(basePoints);
+      const baseLine = new THREE.Line(baseGeo, new THREE.LineBasicMaterial({ color: 0x0284c7, opacity: 0.8 }));
+      houseGroup.add(baseLine);
+
+      const roadNearX = getRoadX(z);
+      const linkPoints = [
+        new THREE.Vector3(0, 0.04, d/2 + 0.1),
+        new THREE.Vector3((roadNearX - x) * 0.75, 0.04, d/2 + 1.6)
+      ];
+      const linkGeo = new THREE.BufferGeometry().setFromPoints(linkPoints);
+      const linkLine = new THREE.Line(linkGeo, new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.5 }));
+      houseGroup.add(linkLine);
+
+      scene.add(houseGroup);
+      return houseGroup;
+    }
+    HOUSE_CONFIGS.forEach(config => createWireframeHouse(config));
+
+    // --- Wireframe Trees ---
+    function createWireframeTree(x, z, scale = 1.0) {
+      const treeGroup = new THREE.Group();
+      const groundY = getElevation(x, z);
+      treeGroup.position.set(x, groundY, z);
+
+      const trunkH = 2.4 * scale;
+      const trunkR = 0.22 * scale;
+      const crownH = 3.6 * scale;
+      const crownR = 1.7 * scale;
+
+      const trunkGeo = new THREE.CylinderGeometry(trunkR * 0.85, trunkR, trunkH, 8);
+      const trunkEdges = new THREE.EdgesGeometry(trunkGeo);
+      const trunkWire = new THREE.LineSegments(trunkEdges, new THREE.LineBasicMaterial({ color: 0x22c55e, opacity: 0.7 }));
+      trunkWire.position.y = trunkH / 2;
+      treeGroup.add(trunkWire);
+
+      const trunkSolid = new THREE.Mesh(trunkGeo, new THREE.MeshBasicMaterial({ color: 0x062810, opacity: 0.95 }));
+      trunkSolid.position.y = trunkH / 2;
+      treeGroup.add(trunkSolid);
+
+      const c1Geo = new THREE.ConeGeometry(crownR, crownH * 0.65, 7, 2, true);
+      const c1Wire = new THREE.LineSegments(new THREE.EdgesGeometry(c1Geo), new THREE.LineBasicMaterial({ color: 0x22c55e, opacity: 0.65 }));
+      c1Wire.position.y = trunkH + crownH * 0.32;
+      treeGroup.add(c1Wire);
+
+      const c1Solid = new THREE.Mesh(c1Geo, new THREE.MeshBasicMaterial({ color: 0x021609, opacity: 0.85 }));
+      c1Solid.position.y = trunkH + crownH * 0.32;
+      treeGroup.add(c1Solid);
+
+      const c2Geo = new THREE.ConeGeometry(crownR * 0.68, crownH * 0.55, 6, 2, true);
+      const c2Wire = new THREE.LineSegments(new THREE.EdgesGeometry(c2Geo), new THREE.LineBasicMaterial({ color: 0x34d399, opacity: 0.7 }));
+      c2Wire.position.y = trunkH + crownH * 0.68;
+      treeGroup.add(c2Wire);
+
+      const c2Solid = new THREE.Mesh(c2Geo, new THREE.MeshBasicMaterial({ color: 0x021609, opacity: 0.85 }));
+      c2Solid.position.y = trunkH + crownH * 0.68;
+      treeGroup.add(c2Solid);
+
+      scene.add(treeGroup);
+      return { treeGroup, trunkH, groundY, x, z };
+    }
+
+    const forestDensity = 75;
+    for (let i = 0; i < forestDensity; i++) {
+      const fx = -48 + Math.random() * 96;
+      const fz = -6 - Math.random() * 38;
+
+      if (Math.abs(fx - getRoadX(fz)) < 4.8) continue;
+
+      let tooClose = false;
+      for (const h of HOUSE_CONFIGS) {
+        if (Math.hypot(fx - h.x, fz - h.z) < h.lotRadius + 2.0) {
+          tooClose = true;
+          break;
+        }
+      }
+      if (tooClose) continue;
+
+      const fscale = 0.85 + Math.random() * 0.5;
+      createWireframeTree(fx, fz, fscale);
+    }
+
+    // --- Dispersed Laser Trip Walls ---
+    const tripWallObjects = [];
+    const tripWireNodes = [];
+
+    function mountTripSensorBracket(treeX, treeZ, mountAngle, mountHeight = 1.2) {
+      const group = new THREE.Group();
+      const groundY = getElevation(treeX, treeZ);
+      group.position.set(treeX, groundY, treeZ);
+
+      const clampGeo = new THREE.RingGeometry(0.24, 0.36, 16).rotateX(-Math.PI / 2);
+      const clamp = new THREE.Mesh(clampGeo, new THREE.MeshBasicMaterial({ color: 0x94a3b8 }));
+      clamp.position.y = mountHeight;
+      group.add(clamp);
+
+      const armLength = 0.38;
+      const armX = Math.cos(mountAngle) * armLength;
+      const armZ = Math.sin(mountAngle) * armLength;
+
+      const unitGeo = new THREE.BoxGeometry(0.35, 0.45, 0.35);
+      const unit = new THREE.Mesh(unitGeo, new THREE.MeshBasicMaterial({ color: 0x0f172a }));
+      unit.position.set(armX, mountHeight, armZ);
+      group.add(unit);
+
+      const slitGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.3, 8);
+      const slit = new THREE.Mesh(slitGeo, new THREE.MeshBasicMaterial({ color: 0xff0044 }));
+      slit.position.set(armX, mountHeight, armZ);
+      group.add(slit);
+
+      scene.add(group);
+      return new THREE.Vector3(treeX + armX, groundY + mountHeight, treeZ + armZ);
+    }
+
+    function createDispersedTripWall(config) {
+      const { id, name, tAx, tAz, tBx, tBz, wallHeight = 1.8 } = config;
+
+      createWireframeTree(tAx, tAz, 1.15);
+      createWireframeTree(tBx, tBz, 1.1);
+
+      const angleAB = Math.atan2(tBz - tAz, tBx - tAx);
+      const pStart = mountTripSensorBracket(tAx, tAz, angleAB, 1.2);
+      const pEnd = mountTripSensorBracket(tBx, tBz, angleAB + Math.PI, 1.2);
+
+      const wallGroup = new THREE.Group();
+      const pStartBase = new THREE.Vector3(pStart.x, getElevation(pStart.x, pStart.z) + 0.05, pStart.z);
+      const pEndBase = new THREE.Vector3(pEnd.x, getElevation(pEnd.x, pEnd.z) + 0.05, pEnd.z);
+
+      const pStartTop = new THREE.Vector3(pStart.x, pStartBase.y + wallHeight, pStart.z);
+      const pEndTop = new THREE.Vector3(pEnd.x, pEndBase.y + wallHeight, pEnd.z);
+
+      const wallGeo = new THREE.BufferGeometry();
+      const vertices = new Float32Array([
+        pStartBase.x, pStartBase.y, pStartBase.z,
+        pEndBase.x, pEndBase.y, pEndBase.z,
+        pStartTop.x, pStartTop.y, pStartTop.z,
+
+        pEndBase.x, pEndBase.y, pEndBase.z,
+        pEndTop.x, pEndTop.y, pEndTop.z,
+        pStartTop.x, pStartTop.y, pStartTop.z,
+      ]);
+      wallGeo.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+
+      const wallMat = new THREE.MeshBasicMaterial({
+        color: 0xef4444,
+        transparent: true,
+        opacity: 0.32,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      const wallMesh = new THREE.Mesh(wallGeo, wallMat);
+      wallGroup.add(wallMesh);
+
+      const topRailGeo = new THREE.BufferGeometry().setFromPoints([pStartTop, pEndTop]);
+      const topRail = new THREE.Line(topRailGeo, new THREE.LineBasicMaterial({ color: 0xff3b5c, linewidth: 2, opacity: 0.9 }));
+      wallGroup.add(topRail);
+
+      const baseRailGeo = new THREE.BufferGeometry().setFromPoints([pStartBase, pEndBase]);
+      const baseRail = new THREE.Line(baseRailGeo, new THREE.LineBasicMaterial({ color: 0xff3b5c, linewidth: 2, opacity: 0.9 }));
+      wallGroup.add(baseRail);
+
+      const waveBarGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0, wallHeight, 0)
+      ]);
+      const waveBarMat = new THREE.LineBasicMaterial({
+        color: 0xffffff,
+        linewidth: 3,
+        transparent: true,
+        opacity: 0.95
+      });
+      const waveBar = new THREE.Line(waveBarGeo, waveBarMat);
+      wallGroup.add(waveBar);
+
+      const fringeMat = new THREE.LineBasicMaterial({
+        color: 0xff88a3,
+        linewidth: 2,
+        transparent: true,
+        opacity: 0.6
+      });
+      const fringeBar = new THREE.Line(waveBarGeo, fringeMat);
+      wallGroup.add(fringeBar);
+
+      tripWallObjects.push({
+        wallMat,
+        waveBar,
+        fringeBar,
+        pStartBase,
+        pEndBase,
+        wallHeight,
+        progress: Math.random(),
+        speed: 0.55 + Math.random() * 0.2
+      });
+
+      scene.add(wallGroup);
+
+      tripWireNodes.push({
+        id,
+        name,
+        sub: '30M LASER WALL',
+        type: 'Tree-Mounted Trip Wall',
+        x: pStart.x,
+        y: pStartTop.y + 0.8,
+        z: pStart.z,
+        icon: '⚡',
+        badgeClass: 'red-badge',
+        pos3D: new THREE.Vector3(pStart.x, pStartTop.y, pStart.z)
+      });
+    }
+
+    const DISPERSED_WALLS = [
+      { id: 'tripwall-1', name: 'TRIPWALL 01', tAx: -36, tAz: -4,  tBx: -24, tBz: -18, wallHeight: 1.8 },
+      { id: 'tripwall-2', name: 'TRIPWALL 02', tAx: -20, tAz: -28, tBx: -4,  tBz: -34, wallHeight: 2.0 },
+      { id: 'tripwall-3', name: 'TRIPWALL 03', tAx: 2,   tAz: -25, tBx: 16,  tBz: -12, wallHeight: 1.8 },
+      { id: 'tripwall-4', name: 'TRIPWALL 04', tAx: 26,  tAz: -14, tBx: 38,  tBz: -30, wallHeight: 1.9 }
+    ];
+    DISPERSED_WALLS.forEach(w => createDispersedTripWall(w));
+
+    // =========================================================================
+    // DYNAMIC & EDITABLE SEISMIC SENSORS (User Configured Exact Coordinates)
+    // =========================================================================
+    const RING_SEGMENTS = 48;
+    const seismicEntities = new Map();
+    const seismicNodes = [];
+
+    const INITIAL_SEISMIC_DATA = [
+      { id: 'seismic-f1', name: 'SEISMIC F-01', sub: 'ROAD FRONT (X: 15.5, Z: 10)', x: 15.5, z: 10, maxRadius: 4.2, isWide: false },
+      { id: 'seismic-f2', name: 'SEISMIC F-02', sub: 'ROAD FRONT (X: 9.0, Z: 15)',  x: 9.0,  z: 15, maxRadius: 4.2, isWide: false },
+      { id: 'seismic-f3', name: 'SEISMIC F-03', sub: 'ROAD FRONT (X: 6.7, Z: 40)',  x: 6.7,  z: 40, maxRadius: 4.2, isWide: false },
+
+      { id: 'seismic-b1', name: 'SEISMIC B-01', sub: 'ROAD REAR (X: -16.2, Z: -16)', x: -16.18, z: -16, maxRadius: 4.2, isWide: false },
+      { id: 'seismic-b2', name: 'SEISMIC B-02', sub: 'ROAD REAR (X: -4.0, Z: -30)',  x: -4.0,   z: -30, maxRadius: 4.2, isWide: false },
+      { id: 'seismic-b3', name: 'SEISMIC B-03', sub: 'ROAD REAR (X: -4.0, Z: -44)',  x: -4.0,   z: -44, maxRadius: 4.2, isWide: false },
+
+      { id: 'seismic-field-1', name: 'WIDE SEISMIC 01', sub: 'FIELD FAR WEST (X: -40.5, Z: 28.5)', x: -40.5, z: 28.5, maxRadius: 14.5, isWide: true },
+      { id: 'seismic-field-2', name: 'WIDE SEISMIC 02', sub: 'FIELD MID WEST (X: -14.0, Z: 24.0)', x: -14.0, z: 24.0, maxRadius: 14.5, isWide: true },
+      { id: 'seismic-field-3', name: 'WIDE SEISMIC 03', sub: 'FIELD EAST (X: 26.0, Z: 28.5)',     x: 26.0,  z: 28.5, maxRadius: 14.5, isWide: true },
+      { id: 'seismic-field-4', name: 'WIDE SEISMIC 04', sub: 'FIELD NORTH-EAST (X: 43.0, Z: 8.0)', x: 43.0,  z: 8.0,  maxRadius: 15.0, isWide: true }
+    ];
+
+    function createConformingRingGeometry(centerX, centerZ, radius) {
+      const positions = new Float32Array((RING_SEGMENTS + 1) * 3);
+      for (let i = 0; i <= RING_SEGMENTS; i++) {
+        const theta = (i / RING_SEGMENTS) * Math.PI * 2;
+        const vx = centerX + Math.cos(theta) * radius;
+        const vz = centerZ + Math.sin(theta) * radius;
+        const vy = getElevation(vx, vz) + 0.10;
+
+        positions[i * 3] = vx;
+        positions[i * 3 + 1] = vy;
+        positions[i * 3 + 2] = vz;
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      return geo;
+    }
+
+    function initSeismicEntity(cfg) {
+      const { id, name, sub, x, z, isWide = false, maxRadius = 4.0 } = cfg;
+      const group = new THREE.Group();
+      const groundY = getElevation(x, z);
+      group.position.set(x, groundY, z);
+
+      const podH = isWide ? 0.9 : 0.65;
+      const podR = isWide ? 1.0 : 0.75;
+      const podColor = isWide ? 0x06b6d4 : 0x0284c7;
+
+      const podGeo = new THREE.CylinderGeometry(podR * 0.8, podR, podH, 6);
+      const pod = new THREE.Mesh(podGeo, new THREE.MeshBasicMaterial({ color: podColor }));
+      pod.position.y = podH / 2;
+      group.add(pod);
+
+      const podEdges = new THREE.EdgesGeometry(podGeo);
+      const edgeLine = new THREE.LineSegments(podEdges, new THREE.LineBasicMaterial({ color: isWide ? 0x67e8f9 : 0x38bdf8 }));
+      edgeLine.position.y = podH / 2;
+      group.add(edgeLine);
+
+      const antH = isWide ? 2.0 : 1.4;
+      const ant = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.04, 0.04, antH, 6),
+        new THREE.MeshBasicMaterial({ color: 0xe2e8f0 })
+      );
+      ant.position.y = podH + antH / 2;
+      group.add(ant);
+
+      const beacon = new THREE.Mesh(
+        new THREE.SphereGeometry(isWide ? 0.22 : 0.16, 8, 8),
+        new THREE.MeshBasicMaterial({ color: isWide ? 0x22d3ee : 0x00f2fe })
+      );
+      beacon.position.y = podH + antH;
+      group.add(beacon);
+
+      const baseRing = new THREE.Mesh(
+        new THREE.RingGeometry(podR * 0.9, podR * 1.3, 16).rotateX(-Math.PI / 2),
+        new THREE.MeshBasicMaterial({ color: isWide ? 0x06b6d4 : 0x38bdf8, opacity: 0.65, transparent: true })
+      );
+      baseRing.position.y = 0.03;
+      group.add(baseRing);
+
+      let outerBoundaryLine = null;
+      if (isWide) {
+        const outerGeo = createConformingRingGeometry(x, z, maxRadius);
+        const outerMat = new THREE.LineBasicMaterial({
+          color: 0x06b6d4,
+          transparent: true,
+          opacity: 0.45,
+          linewidth: 2
+        });
+        outerBoundaryLine = new THREE.Line(outerGeo, outerMat);
+        scene.add(outerBoundaryLine);
+      }
+
+      const pulseGeo = createConformingRingGeometry(x, z, 1.0);
+      const pulseMat = new THREE.LineBasicMaterial({
+        color: isWide ? 0x22d3ee : 0x38bdf8,
+        transparent: true,
+        opacity: 0.85,
+        linewidth: 2
+      });
+      const pulseLine = new THREE.Line(pulseGeo, pulseMat);
+      scene.add(pulseLine);
+
+      scene.add(group);
+
+      const antennaTopY = groundY + podH + antH;
+      const nodeObj = {
+        id,
+        name,
+        sub,
+        type: isWide ? 'Wide-Area Field Seismic' : 'Road Seismic Sensor',
+        x,
+        y: antennaTopY + 1.4,
+        z,
+        icon: '☵',
+        badgeClass: isWide ? 'teal-badge' : 'blue-badge',
+        pos3D: new THREE.Vector3(x, antennaTopY, z)
+      };
+      seismicNodes.push(nodeObj);
+
+      const entity = {
+        cfg,
+        group,
+        nodeObj,
+        pulseLine,
+        outerBoundaryLine,
+        x,
+        z,
+        maxRadius,
+        timer: Math.random(),
+        speed: 0.55,
+        podH,
+        antH,
+        isWide
+      };
+
+      seismicEntities.set(id, entity);
+    }
+
+    INITIAL_SEISMIC_DATA.forEach(d => initSeismicEntity(d));
+
+    function updateSeismicPosition(id, newX, newZ) {
+      const entity = seismicEntities.get(id);
+      if (!entity) return;
+
+      entity.x = newX;
+      entity.z = newZ;
+      entity.cfg.x = newX;
+      entity.cfg.z = newZ;
+
+      const groundY = getElevation(newX, newZ);
+      entity.group.position.set(newX, groundY, newZ);
+
+      const antennaTopY = groundY + entity.podH + entity.antH;
+      entity.nodeObj.x = newX;
+      entity.nodeObj.y = antennaTopY + 1.4;
+      entity.nodeObj.z = newZ;
+      entity.nodeObj.pos3D.set(newX, antennaTopY, newZ);
+
+      if (entity.outerBoundaryLine) {
+        const posAttr = entity.outerBoundaryLine.geometry.attributes.position;
+        const arr = posAttr.array;
+        for (let i = 0; i <= RING_SEGMENTS; i++) {
+          const theta = (i / RING_SEGMENTS) * Math.PI * 2;
+          const vx = newX + Math.cos(theta) * entity.maxRadius;
+          const vz = newZ + Math.sin(theta) * entity.maxRadius;
+          const vy = getElevation(vx, vz) + 0.10;
+          arr[i * 3] = vx;
+          arr[i * 3 + 1] = vy;
+          arr[i * 3 + 2] = vz;
+        }
+        posAttr.needsUpdate = true;
+      }
+
+      rebuildSpiderMesh();
+    }
+
+    // --- 915MHz SPIDER MESH ---
+    const spiderMeshGroup = new THREE.Group();
+    const meshPackets = [];
+    scene.add(spiderMeshGroup);
+
+    const CLEAN_MESH_PAIRS = [
+      ['seismic-field-1', 'seismic-field-2'],
+      ['seismic-field-2', 'seismic-f3'],
+      ['seismic-f3', 'seismic-field-3'],
+      ['seismic-field-3', 'seismic-field-4'],
+
+      ['seismic-field-1', 'seismic-f1'],
+      ['seismic-f1', 'seismic-f2'],
+      ['seismic-f2', 'seismic-f3'],
+      ['seismic-field-3', 'seismic-f2'],
+      ['seismic-field-4', 'seismic-f2'],
+
+      ['seismic-field-1', 'tripwall-1'],
+      ['tripwall-1', 'tripwall-2'],
+
+      ['seismic-f3', 'seismic-b1'],
+      ['seismic-b1', 'tripwall-3'],
+      ['tripwall-3', 'tripwall-4'],
+      ['tripwall-3', 'seismic-b2'],
+
+      ['seismic-b1', 'seismic-b2'],
+      ['seismic-b2', 'seismic-b3'],
+      ['tripwall-4', 'seismic-b3'],
+      ['tripwall-2', 'tripwall-3']
+    ];
+
+    function rebuildSpiderMesh() {
+      while (spiderMeshGroup.children.length > 0) {
+        spiderMeshGroup.remove(spiderMeshGroup.children[0]);
+      }
+      meshPackets.length = 0;
+
+      const allNodes = [...tripWireNodes, ...seismicNodes];
+      const sensorMap = new Map();
+      allNodes.forEach(s => sensorMap.set(s.id, s));
+
+      CLEAN_MESH_PAIRS.forEach(([idA, idB]) => {
+        const sA = sensorMap.get(idA);
+        const sB = sensorMap.get(idB);
+        if (!sA || !sB) return;
+
+        const pA = sA.pos3D;
+        const pB = sB.pos3D;
+        const dist = pA.distanceTo(pB);
+
+        const midPoint = new THREE.Vector3().addVectors(pA, pB).multiplyScalar(0.5);
+        midPoint.y += Math.min(2.2, dist * 0.055);
+
+        const curve = new THREE.QuadraticBezierCurve3(pA, midPoint, pB);
+        const points = curve.getPoints(24);
+        const lineGeo = new THREE.BufferGeometry().setFromPoints(points);
+
+        const lineMat = new THREE.LineDashedMaterial({
+          color: 0xc084fc,
+          dashSize: 1.2,
+          gapSize: 0.9,
+          transparent: true,
+          opacity: 0.6
+        });
+        const line = new THREE.Line(lineGeo, lineMat);
+        line.computeLineDistances();
+        spiderMeshGroup.add(line);
+      });
+
+      const packetRoutes = [
+        ['seismic-field-1', 'tripwall-1'],
+        ['seismic-f1', 'seismic-f2'],
+        ['tripwall-3', 'seismic-b2']
+      ];
+
+      packetRoutes.forEach(([idA, idB], idx) => {
+        const sA = sensorMap.get(idA);
+        const sB = sensorMap.get(idB);
+        if (!sA || !sB) return;
+
+        const pA = sA.pos3D;
+        const pB = sB.pos3D;
+        const mid = new THREE.Vector3().addVectors(pA, pB).multiplyScalar(0.5);
+        mid.y += 1.2;
+        const curve = new THREE.QuadraticBezierCurve3(pA, mid, pB);
+
+        const packetGeo = new THREE.SphereGeometry(0.24, 8, 8);
+        const packetMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const packet = new THREE.Mesh(packetGeo, packetMat);
+        packet.userData = { curve, progress: idx * 0.33, speed: 0.22 };
+        spiderMeshGroup.add(packet);
+        meshPackets.push(packet);
+      });
+    }
+
+    rebuildSpiderMesh();
+
+    let spiderMeshActive = true;
+    const btnSpiderMesh = document.getElementById('btn-toggle-mesh');
+    btnSpiderMesh.addEventListener('click', () => {
+      spiderMeshActive = !spiderMeshActive;
+      spiderMeshGroup.visible = spiderMeshActive;
+      btnSpiderMesh.innerHTML = `
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="6" r="2"/><circle cx="20" cy="6" r="2"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="18" r="2"/><line x1="6" y1="7" x2="10" y2="10"/><line x1="18" y1="7" x2="14" y2="10"/><line x1="6" y1="17" x2="10" y2="14"/><line x1="18" y1="17" x2="14" y2="14"/></svg>
+        SPIDER MESH: ${spiderMeshActive ? 'ON' : 'OFF'}
+      `;
+      btnSpiderMesh.classList.toggle('active-purple', spiderMeshActive);
+    });
+
+    // --- Interactive Editor UI ---
+    const editorDrawer = document.getElementById('editor-drawer');
+    const editorSensorList = document.getElementById('editor-sensor-list');
+    const editorStatus = document.getElementById('editor-status');
+
+    function buildEditorUI() {
+      editorSensorList.innerHTML = '';
+      seismicEntities.forEach((entity, id) => {
+        const item = document.createElement('div');
+        item.className = 'editor-sensor-item';
+        item.id = `editor-item-${id}`;
+
+        item.innerHTML = `
+          <div class="item-title">
+            <span>${entity.cfg.name}</span>
+            <span style="color: ${entity.isWide ? '#06b6d4' : '#38bdf8'}; font-size: 9px;">${entity.isWide ? 'WIDE FIELD' : 'ROAD'}</span>
+          </div>
+          <div class="item-coords">
+            <span>X: <b id="val-x-${id}">${entity.x.toFixed(1)}</b></span>
+            <span>Z: <b id="val-z-${id}">${entity.z.toFixed(1)}</b></span>
+            <span>ALT: <b id="val-y-${id}">${getElevation(entity.x, entity.z).toFixed(1)}m</b></span>
+          </div>
+          <div class="slider-row">
+            <span>X:</span>
+            <input type="range" id="slider-x-${id}" min="-50" max="50" step="0.5" value="${entity.x}">
+          </div>
+          <div class="slider-row">
+            <span>Z:</span>
+            <input type="range" id="slider-z-${id}" min="-55" max="55" step="0.5" value="${entity.z}">
+          </div>
+        `;
+
+        const sliderX = item.querySelector(`#slider-x-${id}`);
+        const sliderZ = item.querySelector(`#slider-z-${id}`);
+        const valX = item.querySelector(`#val-x-${id}`);
+        const valZ = item.querySelector(`#val-z-${id}`);
+        const valY = item.querySelector(`#val-y-${id}`);
+
+        sliderX.addEventListener('input', (e) => {
+          const newX = parseFloat(e.target.value);
+          valX.innerText = newX.toFixed(1);
+          valY.innerText = getElevation(newX, entity.z).toFixed(1) + 'm';
+          updateSeismicPosition(id, newX, entity.z);
+          editorStatus.innerText = 'MOVING ' + entity.cfg.name;
+        });
+
+        sliderZ.addEventListener('input', (e) => {
+          const newZ = parseFloat(e.target.value);
+          valZ.innerText = newZ.toFixed(1);
+          valY.innerText = getElevation(entity.x, newZ).toFixed(1) + 'm';
+          updateSeismicPosition(id, entity.x, newZ);
+          editorStatus.innerText = 'MOVING ' + entity.cfg.name;
+        });
+
+        item.addEventListener('click', () => {
+          document.querySelectorAll('.editor-sensor-item').forEach(el => el.classList.remove('selected'));
+          item.classList.add('selected');
+          controls.target.set(entity.x, getElevation(entity.x, entity.z) + 2, entity.z);
+        });
+
+        editorSensorList.appendChild(item);
+      });
+    }
+
+    buildEditorUI();
+    // Start collapsed so scene is clean unless requested
+    // editorDrawer.classList.add('visible');
+
+    const btnToggleEditor = document.getElementById('btn-toggle-editor');
+    btnToggleEditor.addEventListener('click', () => {
+      const isVis = editorDrawer.classList.toggle('visible');
+      btnToggleEditor.classList.toggle('active-yellow', isVis);
+      btnToggleEditor.innerHTML = `
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        SEISMIC EDITOR: ${isVis ? 'ON' : 'OFF'}
+      `;
+    });
+
+    document.getElementById('btn-reset-positions').addEventListener('click', () => {
+      INITIAL_SEISMIC_DATA.forEach(d => {
+        updateSeismicPosition(d.id, d.x, d.z);
+      });
+      buildEditorUI();
+      editorStatus.innerText = 'POSITIONS RESET';
+    });
+
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const exportData = [];
+      seismicEntities.forEach(e => {
+        exportData.push({ id: e.cfg.id, name: e.cfg.name, x: parseFloat(e.x.toFixed(2)), z: parseFloat(e.z.toFixed(2)), alt: parseFloat(getElevation(e.x, e.z).toFixed(2)) });
+      });
+      const str = JSON.stringify(exportData, null, 2);
+      navigator.clipboard.writeText(str).then(() => {
+        alert('Copied 10 Seismic Sensor coordinates to clipboard!\n\n' + str);
+      }).catch(() => {
+        prompt('Copy Sensor coordinates JSON:', str);
+      });
+    });
+
+    // --- Boundary Markers ---
+    function createFieldMarkers() {
+      const fieldGroup = new THREE.Group();
+      const fenceZ = 22.0;
+      for (let x = -28; x <= 28; x += 4.5) {
+        if (Math.abs(x - getRoadX(fenceZ)) < 4.0) continue;
+
+        const fy = getElevation(x, fenceZ);
+        const postGeo = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(x, fy, fenceZ),
+          new THREE.Vector3(x, fy + 1.2, fenceZ)
+        ]);
+        const post = new THREE.Line(postGeo, new THREE.LineBasicMaterial({ color: 0x38e07b, opacity: 0.4 }));
+        fieldGroup.add(post);
+      }
+      scene.add(fieldGroup);
+    }
+    createFieldMarkers();
+
+    // --- Badges ---
+    const labelsContainer = document.getElementById('labels-container');
+    const badgeElements = [];
+
+    function rebuildBadges() {
+      labelsContainer.innerHTML = '';
+      badgeElements.length = 0;
+      const allNodes = [...tripWireNodes, ...seismicNodes];
+
+      allNodes.forEach(node => {
+        const el = document.createElement('div');
+        el.className = `tactical-node-badge ${node.badgeClass || ''}`;
+        el.innerHTML = `<span>${node.icon}</span><span>${node.name}</span>`;
+
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const editorItem = document.getElementById(`editor-item-${node.id}`);
+          if (editorItem) {
+            editorItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            editorItem.click();
+          }
+        });
+
+        labelsContainer.appendChild(el);
+        badgeElements.push({ element: el, node: node });
+      });
+    }
+
+    rebuildBadges();
+    labelsContainer.style.display = 'block';
+
+    let badgesActive = true;
+    const btnBadges = document.getElementById('btn-toggle-badges');
+    btnBadges.addEventListener('click', () => {
+      badgesActive = !badgesActive;
+      labelsContainer.style.display = badgesActive ? 'block' : 'none';
+      btnBadges.innerHTML = `
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        LABELS: ${badgesActive ? 'ON' : 'OFF'}
+      `;
+      btnBadges.classList.toggle('active', badgesActive);
+    });
+
+    let autoRotate = false;
+    const btnRotate = document.getElementById('btn-toggle-rotate');
+    btnRotate.addEventListener('click', () => {
+      autoRotate = !autoRotate;
+      controls.autoRotate = autoRotate;
+      controls.autoRotateSpeed = 0.6;
+      btnRotate.classList.toggle('active', autoRotate);
+    });
+
+    const btnReset = document.getElementById('btn-reset-view');
+    btnReset.addEventListener('click', () => {
+      camera.position.set(-8, 28, 76);
+      controls.target.set(0, 3.0, 0);
+    });
+
+    // --- Animation Loop ---
+    const tempVec = new THREE.Vector3();
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const delta = clock.getDelta();
+      const elapsedTime = clock.getElapsedTime();
+
+      controls.update();
+
+      // Terrain wireframe opacity kept steady and subtle (no pulsating background)
+      wireframeMat.opacity = 0.50;
+
+      // Animate Dispersed Laser Trip Walls
+      tripWallObjects.forEach(w => {
+        w.progress = (w.progress + delta * w.speed) % 1.0;
+
+        const currBase = new THREE.Vector3().lerpVectors(w.pStartBase, w.pEndBase, w.progress);
+        w.waveBar.position.copy(currBase);
+        w.waveBar.material.opacity = Math.sin(w.progress * Math.PI) * 0.95;
+
+        const fringeProg = (w.progress - 0.06 + 1.0) % 1.0;
+        const fringeBase = new THREE.Vector3().lerpVectors(w.pStartBase, w.pEndBase, fringeProg);
+        w.fringeBar.position.copy(fringeBase);
+        w.fringeBar.material.opacity = Math.sin(fringeProg * Math.PI) * 0.5;
+
+        w.wallMat.opacity = 0.22;
+      });
+
+      // Animate Terrain-Conforming Seismic Pulse Rings
+      seismicEntities.forEach(s => {
+        s.timer = (s.timer + delta * s.speed) % 1.0;
+        const currentR = 0.4 + s.timer * (s.maxRadius - 0.4);
+
+        const posAttr = s.pulseLine.geometry.attributes.position;
+        const arr = posAttr.array;
+
+        for (let i = 0; i <= RING_SEGMENTS; i++) {
+          const theta = (i / RING_SEGMENTS) * Math.PI * 2;
+          const vx = s.x + Math.cos(theta) * currentR;
+          const vz = s.z + Math.sin(theta) * currentR;
+          const vy = getElevation(vx, vz) + 0.10;
+
+          arr[i * 3] = vx;
+          arr[i * 3 + 1] = vy;
+          arr[i * 3 + 2] = vz;
+        }
+
+        posAttr.needsUpdate = true;
+        s.pulseLine.material.opacity = (1.0 - s.timer) * 0.85;
+      });
+
+      // Animate 915MHz RF Packets
+      if (spiderMeshActive) {
+        meshPackets.forEach(p => {
+          p.userData.progress = (p.userData.progress + delta * p.userData.speed) % 1.0;
+          p.userData.curve.getPoint(p.userData.progress, p.position);
+        });
+      }
+
+      // Project HUD labels
+      if (badgesActive) {
+        const halfW = window.innerWidth / 2;
+        const halfH = window.innerHeight / 2;
+
+        badgeElements.forEach(({ element, node }) => {
+          tempVec.set(node.x, node.y, node.z);
+          tempVec.project(camera);
+
+          const isBehind = tempVec.z > 1;
+          if (isBehind) {
+            element.style.display = 'none';
+          } else {
+            element.style.display = 'flex';
+            const screenX = (tempVec.x * halfW) + halfW;
+            const screenY = -(tempVec.y * halfH) + halfH;
+            element.style.left = `${screenX}px`;
+            element.style.top = `${screenY}px`;
+          }
+        });
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    window.addEventListener('resize', onWindowResize, false);
+    function onWindowResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+  </script>
+</body>
+</html>

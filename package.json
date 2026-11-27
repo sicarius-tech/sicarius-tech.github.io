@@ -1,0 +1,17 @@
+{
+  "name": "sicarius-site",
+  "private": true,
+  "type": "module",
+  "description": "Sicarius website — static site served by GitHub Pages",
+  "scripts": {
+    "models": "node --max-old-space-size=8192 tools/build-models.mjs",
+    "serve": "python3 -m http.server 8000"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "meshoptimizer": "1.2.0",
+    "obj2gltf": "3.2.0"
+  }
+}
