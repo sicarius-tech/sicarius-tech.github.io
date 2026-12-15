@@ -197,4 +197,4 @@ export class ProductViewer {
   }
 }
 
-document.querySelectorAll('.viewer[data-model]').forEach((el) => new ProductViewer(el));
+// Instantiated lazily by assets/js/site.js when a viewer nears the viewport.

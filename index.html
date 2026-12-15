@@ -45,19 +45,12 @@
       </div>
       <div class="wrap hero__inner">
         <div>
-          <span class="eyebrow mono">Unattended ground sensors</span>
           <h1 class="todo">Ground truth, <em>in&nbsp;numbers.</em></h1>
           <p class="lede todo">Seismic and passive-infrared sensors, linked by a proprietary smart mesh. Cheap enough to deploy in numbers and leave behind.</p>
           <div class="hero__ctas">
             <a href="#systems" class="btn btn--solid">Explore systems <span class="arrow">→</span></a>
             <a href="#contact" class="btn">Contact</a>
           </div>
-        </div>
-        <div class="hero__meta mono">
-          <span>Lurker · Seismic</span>
-          <span>Tripwire · PIR</span>
-          <span>Spider Mesh</span>
-          <span class="scroll">Scroll <i></i></span>
         </div>
       </div>
     </section>
@@ -67,8 +60,7 @@
       <div class="wrap">
         <div class="section-head reveal">
           <div>
-            <span class="eyebrow mono">Systems</span>
-            <h2>One network. Two senses.</h2>
+            <h2>One network. Three senses.</h2>
           </div>
         </div>
 
@@ -106,6 +98,15 @@
               <span class="tile__arrow" aria-hidden="true">→</span>
             </div>
           </a>
+          <div class="tile tile--e reveal">
+            <img class="ph" src="assets/img/thermo.jpg" alt="Thermal camera view of a road at night with detection boxes labelled person and car" style="object-fit:cover;width:100%;height:100%" loading="lazy">
+            <div class="tile__body">
+              <div>
+                <h3 class="todo">Thermal</h3>
+                <p class="todo">Detections classified as person or car.</p>
+              </div>
+            </div>
+          </div>
           <a class="tile tile--d reveal" href="#attritable">
             <div class="ph ph--media" data-pelican-scene>
               <canvas aria-label="Animated 3D Pelican 1600 deployment case containing 8 Lurker seismic sensors, 4 Tripwire PIR sensors, stowed antennas, and a ruggedized iPad" style="width:100%;height:100%;display:block;"></canvas>
@@ -125,7 +126,6 @@
     <!-- ===================== ATTRITABLE ===================== -->
     <section class="section" id="attritable">
       <div class="wrap">
-        <span class="eyebrow mono reveal">Attritable by design</span>
         <p class="statement reveal todo" style="margin-top:24px">Coverage should scale with quantity, <span>not with the price of a single sensor.</span></p>
         <div class="principles">
           <div class="principle reveal">
@@ -152,7 +152,7 @@
       <div class="wrap">
         <div class="product__grid">
           <div class="product__copy reveal">
-            <div class="product__index mono"><b>01</b><span>/ 03</span><span class="eyebrow">Seismic sensor</span></div>
+            <div class="product__index mono"><b>01</b><span>/ 03</span></div>
             <h2>Lurker</h2>
             <p class="lede todo">Lurker listens through the ground. Staked into the soil, it picks up the vibration of footsteps and vehicles and reports detections over Spider Mesh.</p>
             <dl class="specs">
@@ -191,7 +191,7 @@
       <div class="wrap">
         <div class="product__grid">
           <div class="product__copy reveal">
-            <div class="product__index mono"><b>02</b><span>/ 03</span><span class="eyebrow">Passive infrared sensor</span></div>
+            <div class="product__index mono"><b>02</b><span>/ 03</span></div>
             <h2>Tripwire</h2>
             <p class="lede">Tripwire watches a line. Its passive infrared sensor detects heat crossing its field of view, and because it is passive, it emits nothing to be found.</p>
             <dl class="specs">
@@ -230,7 +230,7 @@
       <div class="wrap">
         <div class="mesh__head">
           <div class="reveal">
-            <div class="product__index mono"><b>03</b><span>/ 03</span><span class="eyebrow">Network</span></div>
+            <div class="product__index mono"><b>03</b><span>/ 03</span></div>
             <h2>Spider Mesh</h2>
           </div>
           <p class="lede reveal todo">Lurker and Tripwire talk to each other. When one sensor detects something, the event hops from node to node across Spider Mesh, our proprietary smart mesh.</p>
@@ -267,7 +267,6 @@
     <!-- ===================== CONTACT ===================== -->
     <section class="section contact" id="contact">
       <div class="wrap">
-        <span class="eyebrow mono reveal">Contact</span>
         <h2 class="reveal" style="margin-top:24px">Talk to <span>us.</span></h2>
         <div class="contact__row reveal">
           <p class="todo">For evaluations, pilots and procurement enquiries.</p>
@@ -281,20 +280,11 @@
   <footer class="site-footer">
     <div class="wrap">
       <a href="#top" class="wordmark" aria-label="Sicarius — back to top"><span class="glyph" aria-hidden="true"></span>Sicarius</a>
-      <nav class="mono">
-        <a href="#lurker">Lurker</a>
-        <a href="#tripwire">Tripwire</a>
-        <a href="#mesh">Spider Mesh</a>
-        <a href="#contact">Contact</a>
-      </nav>
       <span class="mono">© 2026 Sicarius</span>
     </div>
   </footer>
 
   <script src="assets/js/site.js"></script>
-  <script type="module" src="assets/js/viewer.js"></script>
-  <script type="module" src="assets/js/mesh-scene.js"></script>
-  <script type="module" src="assets/js/pelican-scene.js"></script>
   <script>
     (() => {
       const c = document.getElementById('spider-mesh-tile-canvas');
@@ -337,9 +327,12 @@
           ctx.fillStyle = i === 6 ? '#ffffff' : '#ff8c24';
           ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill();
         });
-        requestAnimationFrame(draw);
+        raf = visible && !document.hidden ? requestAnimationFrame(draw) : 0;
       }
-      draw();
+      let raf = 0, visible = false;
+      const resume = () => { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(draw); };
+      new IntersectionObserver(([e]) => { visible = e.isIntersecting; resume(); }).observe(c);
+      document.addEventListener('visibilitychange', resume);
     })();
   </script>
 </body>
