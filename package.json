@@ -2,7 +2,7 @@
   "name": "sicarius-site",
   "private": true,
   "type": "module",
-  "description": "Sicarius website — static site served by GitHub Pages",
+  "description": "",
   "scripts": {
     "models": "node --max-old-space-size=8192 tools/build-models.mjs",
     "serve": "python3 -m http.server 8000"

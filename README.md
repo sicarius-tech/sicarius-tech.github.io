@@ -5,7 +5,7 @@ The Sicarius website: a static site with no build step for the page itself. GitH
 ```
 index.html            the page
 assets/css/site.css   styles (change --accent to re-skin)
-assets/js/            site.js (nav, reveals), viewer.js (3D product viewers), mesh-scene.js (Spider Mesh scene)
+assets/js/            site.js (nav, reveals), viewer.js (3D product viewers), mesh-scene.js (SpiderMesh scene)
 assets/models/*.glb   web-ready 3D models, generated, committed
 assets/img/           web-ready images, committed
 tools/                build-models.mjs (OBJ → GLB)

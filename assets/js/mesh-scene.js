@@ -1,4 +1,4 @@
-// Spider Mesh — simulated deployment scene.
+// SpiderMesh — simulated deployment scene.
 // Terrain + road + treeline, Lurker (seismic) and Tripwire (PIR) nodes using the real models,
 // range-based mesh links, and detection events that hop across the mesh.
 import * as THREE from 'three';

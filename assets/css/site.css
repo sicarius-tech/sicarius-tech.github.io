@@ -595,18 +595,6 @@ p {
   order: 2;
 }
 
-.product__index {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  color: var(--muted);
-}
-
-.product__index b {
-  color: var(--fg);
-  font-weight: 400;
-}
-
 .product h2 {
   font-size: clamp(52px, 7.4vw, 120px);
   line-height: 0.9;
