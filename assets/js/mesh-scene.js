@@ -15,6 +15,9 @@ function init(el) {
   const ACCENT = new THREE.Color(css('--accent') || '#ff6a1f');
   const FG = new THREE.Color(css('--fg') || '#ecebe7');
   const BG = new THREE.Color(css('--bg') || '#0a0a0a');
+  // Scenery colours; [dark, light] to match the page theme.
+  const LIGHT = document.documentElement.classList.contains('light');
+  const tone = (dark, light) => (LIGHT ? light : dark);
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isTouch = matchMedia('(pointer: coarse)').matches;
   const statusEl = document.getElementById('scene-status');
@@ -92,8 +95,8 @@ function init(el) {
   const pos = terrainGeo.attributes.position;
   for (let i = 0; i < pos.count; i++) pos.setY(i, elevation(pos.getX(i), pos.getZ(i)));
   terrainGeo.computeVertexNormals();
-  scene.add(new THREE.Mesh(terrainGeo, new THREE.MeshBasicMaterial({ color: 0x0d0e0f, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })));
-  scene.add(new THREE.Mesh(terrainGeo, new THREE.MeshBasicMaterial({ color: 0x2c2e30, wireframe: true, transparent: true, opacity: 0.55 })));
+  scene.add(new THREE.Mesh(terrainGeo, new THREE.MeshBasicMaterial({ color: tone(0x0d0e0f, 0xe9e7e2), polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })));
+  scene.add(new THREE.Mesh(terrainGeo, new THREE.MeshBasicMaterial({ color: tone(0x2c2e30, 0xc4c2bc), wireframe: true, transparent: true, opacity: 0.55 })));
 
   // Road: two edge lines + dashed centre.
   {
@@ -106,10 +109,10 @@ function init(el) {
       R.push(new THREE.Vector3(x - n.x * ROAD_HALF, y, z - n.y * ROAD_HALF));
       C.push(new THREE.Vector3(x, y, z));
     }
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x8a8c8e, transparent: true, opacity: 0.7 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: tone(0x8a8c8e, 0x6f716f), transparent: true, opacity: 0.7 });
     scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(L), edgeMat));
     scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(R), edgeMat));
-    const centre = new THREE.Line(new THREE.BufferGeometry().setFromPoints(C), new THREE.LineDashedMaterial({ color: 0x5a5c5e, dashSize: 1, gapSize: 1.2 }));
+    const centre = new THREE.Line(new THREE.BufferGeometry().setFromPoints(C), new THREE.LineDashedMaterial({ color: tone(0x5a5c5e, 0x9c9a95), dashSize: 1, gapSize: 1.2 }));
     centre.computeLineDistances();
     scene.add(centre);
   }
@@ -124,11 +127,11 @@ function init(el) {
       trees.push([x, z, 0.8 + rand() * 0.6]);
     }
     const cone = new THREE.ConeGeometry(1.5, 4.5, 6, 1, false).translate(0, 3.6, 0);
-    const solid = new THREE.InstancedMesh(cone, new THREE.MeshBasicMaterial({ color: 0x0b0c0d }), trees.length);
+    const solid = new THREE.InstancedMesh(cone, new THREE.MeshBasicMaterial({ color: tone(0x0b0c0d, 0xdbd9d3) }), trees.length);
     const wireGeo = new THREE.EdgesGeometry(cone);
     const m = new THREE.Matrix4();
     const wireGroup = new THREE.Group();
-    const wireMat = new THREE.LineBasicMaterial({ color: 0x4a4c4e, transparent: true, opacity: 0.8 });
+    const wireMat = new THREE.LineBasicMaterial({ color: tone(0x4a4c4e, 0x8d8b86), transparent: true, opacity: 0.8 });
     trees.forEach(([x, z, s], i) => {
       m.compose(new THREE.Vector3(x, elevation(x, z) - 0.3, z), new THREE.Quaternion(), new THREE.Vector3(s, s, s));
       solid.setMatrixAt(i, m);
@@ -155,7 +158,7 @@ function init(el) {
     t.mesh = new THREE.Mesh(new THREE.SphereGeometry(t.size, 16, 12), new THREE.MeshBasicMaterial({ color: ACCENT }));
     t.trail = new THREE.Line(
       new THREE.BufferGeometry().setFromPoints(t.curve.getPoints(200)),
-      new THREE.LineDashedMaterial({ color: 0x3c3e40, dashSize: 0.6, gapSize: 0.8, transparent: true, opacity: 0.0 })
+      new THREE.LineDashedMaterial({ color: tone(0x3c3e40, 0xa8a6a0), dashSize: 0.6, gapSize: 0.8, transparent: true, opacity: 0.0 })
     );
     t.trail.computeLineDistances();
     scene.add(t.mesh, t.trail);
@@ -301,7 +304,7 @@ function init(el) {
 
   // ---------- Load models into nodes ----------
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const nodeMat = new THREE.MeshStandardMaterial({ color: 0xd6d7d3, roughness: 0.55, metalness: 0.1 });
+  const nodeMat = new THREE.MeshStandardMaterial({ color: tone(0xd6d7d3, 0x35383b), roughness: 0.55, metalness: 0.1 });
   async function prepModel(url, up, height) {
     const gltf = await loader.loadAsync(url);
     const root = gltf.scene;

@@ -136,7 +136,7 @@ export class ProductViewer {
     // Ground shadow catcher (subtle).
     const shadow = new THREE.Mesh(
       new THREE.CircleGeometry(0.55, 48).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35 })
+      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: document.documentElement.classList.contains('light') ? 0.08 : 0.35 })
     );
     shadow.position.y = -(size.y * s) / 2 - 0.002;
     this.scene.add(shadow);
