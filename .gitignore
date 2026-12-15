@@ -13,6 +13,7 @@
 # Original camera photos (full resolution, EXIF). The site uses resized,
 # metadata-stripped copies in assets/img/.
 /img/
+/antigravity_input/
 
 # Tooling
 node_modules/

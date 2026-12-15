@@ -205,6 +205,8 @@ h1, h2, h3, p { margin: 0; }
 .ph::after {
   content: ''; position: absolute; inset: 12px; border: 1px dashed rgba(236,235,231,0.1); pointer-events: none;
 }
+.ph--media { background: #0b0c0e; }
+.ph--media::before, .ph--media::after { display: none; }
 
 /* ---------- Principles ---------- */
 .principles { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }

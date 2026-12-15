@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sicarius — Pelican 1600 3D Studio</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; background: #0b0c0e; color: #e6e8ea; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; }
+    #stage { width: 100vw; height: 100vh; position: relative; }
+    canvas { display: block; width: 100%; height: 100%; }
+    #hud {
+      position: fixed; top: 14px; left: 14px; z-index: 10;
+      display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+      background: rgba(12, 13, 15, 0.82); border: 1px solid #262a30;
+      padding: 8px 12px; border-radius: 6px; backdrop-filter: blur(8px);
+      font-size: 12px;
+    }
+    #hud button {
+      background: #1a1d22; color: #e6e8ea; border: 1px solid #323842;
+      padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 12px;
+    }
+    #hud button:hover { border-color: #ff6a1f; color: #fff; }
+    #hud .accent { background: #ff6a1f; border-color: #ff6a1f; color: #0a0a0a; font-weight: 600; }
+    #status { color: #9aa0a6; margin-left: 6px; font-family: ui-monospace, monospace; }
+    body.capture-mode #hud { display: none; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="hud">
+    <button id="btn-hero" class="accent">Hero 3/4</button>
+    <button id="btn-top">Overhead</button>
+    <button id="btn-low">Low Angle</button>
+    <button id="btn-export">Export 2400×1500 PNG</button>
+    <span id="status">Loading CAD models…</span>
+  </div>
+  <div id="stage"><canvas></canvas></div>
+
+  <script type="module">
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { initPelicanScene } from '../../assets/js/pelican-scene.js';
+
+    const params = new URLSearchParams(location.search);
+    if (params.has('capture')) document.body.classList.add('capture-mode');
+
+    const stage = document.getElementById('stage');
+    const statusEl = document.getElementById('status');
+
+    const ctx = initPelicanScene(stage, {
+      assetBase: '../../',
+      animate: false,
+      externalCamera: true,
+      preserveDrawingBuffer: true,
+      onReady: () => {
+        statusEl.textContent = 'Ready · 8× Lurker (SMA) + 4× Tripwire + iPad (off)';
+      },
+    });
+
+    const controls = new OrbitControls(ctx.camera, ctx.renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.maxPolarAngle = Math.PI * 0.49;
+
+    function setCamera(pos, tgt) {
+      ctx.camera.position.set(...pos);
+      controls.target.set(...tgt);
+      controls.update();
+    }
+
+    setCamera([ctx.BASE_POS.x, ctx.BASE_POS.y, ctx.BASE_POS.z], [ctx.BASE_TGT.x, ctx.BASE_TGT.y, ctx.BASE_TGT.z]);
+
+    document.getElementById('btn-hero').onclick = () =>
+      setCamera([ctx.BASE_POS.x, ctx.BASE_POS.y, ctx.BASE_POS.z], [ctx.BASE_TGT.x, ctx.BASE_TGT.y, ctx.BASE_TGT.z]);
+    document.getElementById('btn-top').onclick = () => setCamera([0, 92, 26], [0, 12, -4]);
+    document.getElementById('btn-low').onclick = () => setCamera([-36, 42, 92], [1, 18, -3]);
+
+    document.getElementById('btn-export').onclick = () => {
+      const oldPR = ctx.renderer.getPixelRatio();
+      ctx.renderer.setPixelRatio(1);
+      ctx.renderer.setSize(2400, 1500, false);
+      ctx.camera.aspect = 2400 / 1500;
+      ctx.camera.updateProjectionMatrix();
+      ctx.renderer.render(ctx.scene, ctx.camera);
+      const a = document.createElement('a');
+      a.href = ctx.renderer.domElement.toDataURL('image/png');
+      a.download = 'doctrine-kit-3d.png';
+      a.click();
+      ctx.renderer.setPixelRatio(oldPR);
+      ctx.renderer.setSize(window.innerWidth, window.innerHeight);
+      ctx.camera.aspect = window.innerWidth / window.innerHeight;
+      ctx.camera.updateProjectionMatrix();
+    };
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      ctx.renderer.render(ctx.scene, ctx.camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
