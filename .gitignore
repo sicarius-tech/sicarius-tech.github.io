@@ -22,3 +22,7 @@ node_modules/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Private notes
+COPY-PROPOSALS.md
+SESSION-SUMMARY.md

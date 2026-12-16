@@ -1,0 +1,42 @@
+/* ==========================================================================
+   SICARIUS — light theme preview. Active with ?light in the URL.
+   ========================================================================== */
+
+:root.light {
+  --bg: #f5f4f0;
+  --bg-2: #eceae5;
+  --bg-3: #e3e1dc;
+  --fg: #141413;
+  --fg-2: #454644;
+  --muted: #696b6a;
+  --line: rgba(20, 20, 19, 0.13);
+  --line-strong: rgba(20, 20, 19, 0.3);
+  --accent: #d9520c;
+  color-scheme: light;
+}
+
+/* Text that sits on photos stays white: hero, tiles, and the header while it is over the hero. */
+:root.light .hero,
+:root.light .tile,
+:root.light .site-header:not(.is-scrolled):not(.nav-open) {
+  --bg: #0a0a0a;
+  --bg-2: #111213;
+  --fg: #ecebe7;
+  --fg-2: #c9cac7;
+  --line: rgba(236, 235, 231, 0.12);
+  --line-strong: rgba(236, 235, 231, 0.4);
+  --accent: #ff6a1f;
+  color: var(--fg);
+}
+
+:root.light .site-header.is-scrolled {
+  background: rgba(245, 244, 240, 0.86);
+}
+
+:root.light .site-header.nav-open {
+  background: var(--bg);
+}
+
+:root.light .viewer {
+  background: radial-gradient(60% 60% at 50% 45%, #fff 0%, var(--bg-2) 100%);
+}

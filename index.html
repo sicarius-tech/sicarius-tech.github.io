@@ -1,17 +1,77 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sicarius — Attritable Ground Sensors</title>
-  <meta name="description" content="Sicarius builds cheap, attritable unattended ground sensors: Lurker (seismic) and Tripwire (passive infrared), linked by Spider Mesh.">
+  <title>Sicarius - Attritable Ground Sensors</title>
+  <meta name="description"
+    content="Sicarius develops low-cost, attritable ground sensors: Lurker (seismic) and Tripwire (passive infrared), linked by SpiderMesh. Prototypes built in Switzerland.">
   <meta name="theme-color" content="#0a0a0a">
-  <meta name="robots" content="noindex, nofollow">
+  <link rel="canonical" href="https://sicarius.ch/">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Sicarius">
+  <meta property="og:title" content="Sicarius - Attritable Ground Sensors">
+  <meta property="og:description"
+    content="Seismic and infrared ground sensors linked by SpiderMesh. Low-cost, attritable area coverage built in Switzerland.">
+  <meta property="og:url" content="https://sicarius.ch/">
+  <meta property="og:image" content="https://sicarius.ch/assets/img/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sicarius - Attritable Ground Sensors">
+  <meta name="twitter:description"
+    content="Seismic and infrared ground sensors linked by SpiderMesh. Low-cost, attritable area coverage built in Switzerland.">
+  <meta name="twitter:image" content="https://sicarius.ch/assets/img/og-image.jpg">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://sicarius.ch/#organization",
+          "name": "Sicarius",
+          "url": "https://sicarius.ch/",
+          "email": "contact@sicarius.ch",
+          "description": "Swiss developer of low-cost, attritable unattended ground sensors linked by SpiderMesh."
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://sicarius.ch/#website",
+          "url": "https://sicarius.ch/",
+          "name": "Sicarius - Attritable Ground Sensors",
+          "publisher": { "@id": "https://sicarius.ch/#organization" }
+        },
+        {
+          "@type": "Product",
+          "name": "Lurker",
+          "description": "Attritable seismic ground sensor detecting footsteps and vehicles over SpiderMesh.",
+          "brand": { "@id": "https://sicarius.ch/#organization" },
+          "image": "https://sicarius.ch/assets/img/lurker-soil.jpg"
+        },
+        {
+          "@type": "Product",
+          "name": "Tripwire",
+          "description": "Passive infrared (PIR) perimeter ground sensor detecting heat across a narrow field of view over SpiderMesh.",
+          "brand": { "@id": "https://sicarius.ch/#organization" },
+          "image": "https://sicarius.ch/assets/img/tripwire-treeline.jpg"
+        }
+      ]
+    }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="assets/css/site.css">
-  <link rel="preload" as="image" href="assets/img/hero.jpg" imagesrcset="assets/img/hero-1200.jpg 1200w, assets/img/hero.jpg 2400w" imagesizes="100vw">
+  <link rel="stylesheet" href="assets/css/light.css">
+  <script>
+    if (new URLSearchParams(location.search).has('light')) document.documentElement.classList.add('light');
+  </script>
+  <link rel="preload" as="image" href="assets/img/hero.jpg"
+    imagesrcset="assets/img/hero-1200.jpg 1200w, assets/img/hero.jpg 2400w" imagesizes="100vw">
   <script type="importmap">
     {
       "imports": {
@@ -21,60 +81,57 @@
     }
   </script>
 </head>
+
 <body>
 
   <!-- ===================== HEADER ===================== -->
   <header class="site-header" id="top">
     <div class="wrap">
-      <a href="#top" class="wordmark" aria-label="Sicarius — home"><span class="glyph" aria-hidden="true"></span>Sicarius</a>
-      <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
+      <a href="#top" class="wordmark" aria-label="Sicarius — home"><span class="glyph"
+          aria-hidden="true"></span>Sicarius</a>
+      <button class="nav-toggle" aria-label="Menu" aria-expanded="false"
+        aria-controls="nav"><span></span><span></span><span></span></button>
       <nav class="nav" id="nav">
         <a href="#lurker">Lurker</a>
         <a href="#tripwire">Tripwire</a>
-        <a href="#mesh">Spider Mesh</a>
+        <a href="#mesh">SpiderMesh</a>
         <a href="#contact" class="btn">Contact <span class="arrow">→</span></a>
       </nav>
     </div>
   </header>
 
   <main>
-    <!-- ===================== HERO ===================== -->
     <section class="hero">
       <div class="hero__media">
-        <img src="assets/img/hero.jpg" srcset="assets/img/hero-1200.jpg 1200w, assets/img/hero.jpg 2400w" sizes="100vw" alt="Two operators reviewing sensor data on tablets in coastal dune grass.">
+        <img src="assets/img/hero.jpg" srcset="assets/img/hero-1200.jpg 1200w, assets/img/hero.jpg 2400w" sizes="100vw"
+          alt="Two operators reviewing sensor data on tablets in coastal dune grass.">
       </div>
       <div class="wrap hero__inner">
         <div>
-          <span class="eyebrow mono">Unattended ground sensors</span>
-          <h1 class="todo">Ground truth, <em>in&nbsp;numbers.</em></h1>
-          <p class="lede todo">Seismic and passive-infrared sensors, linked by a proprietary smart mesh. Cheap enough to deploy in numbers and leave behind.</p>
+          <h1>Ground truth, <em>in&nbsp;numbers.</em></h1>
+          <p class="lede">Seismic and infrared sensors that warn you when people or vehicles approach. Linked by their own radio
+            mesh, with no internet or mobile network needed, and cheap enough to leave behind.</p>
           <div class="hero__ctas">
             <a href="#systems" class="btn btn--solid">Explore systems <span class="arrow">→</span></a>
             <a href="#contact" class="btn">Contact</a>
           </div>
         </div>
-        <div class="hero__meta mono">
-          <span>Lurker · Seismic</span>
-          <span>Tripwire · PIR</span>
-          <span>Spider Mesh</span>
-          <span class="scroll">Scroll <i></i></span>
-        </div>
       </div>
     </section>
 
-    <!-- ===================== SYSTEMS (tiles) ===================== -->
     <section class="section" id="systems">
       <div class="wrap">
         <div class="section-head reveal">
           <div>
-            <span class="eyebrow mono">Systems</span>
-            <h2>One network. Two senses.</h2>
+            <h2>One network. Three senses.</h2>
           </div>
         </div>
 
         <div class="tiles">
           <a class="tile tile--a reveal" href="#lurker">
-            <img class="ph" src="assets/img/lurker-soil.jpg" alt="Lurker seismic sensor emplaced in forest soil and leaves" style="object-fit:cover;width:100%;height:100%" loading="lazy">
+            <img class="ph" src="assets/img/lurker-soil.jpg"
+              alt="Lurker seismic sensor emplaced in forest soil and leaves"
+              style="object-fit:cover;width:100%;height:100%" loading="lazy">
             <div class="tile__body">
               <div>
                 <h3>Lurker</h3>
@@ -84,7 +141,9 @@
             </div>
           </a>
           <a class="tile tile--b reveal" href="#tripwire">
-            <img class="ph" src="assets/img/tripwire-treeline.jpg" alt="Tripwire PIR sensor mounted on a tree trunk in a treeline" style="object-fit:cover;width:100%;height:100%" loading="lazy">
+            <img class="ph" src="assets/img/tripwire-treeline.jpg"
+              alt="Tripwire PIR sensor mounted on a tree trunk in a treeline"
+              style="object-fit:cover;width:100%;height:100%" loading="lazy">
             <div class="tile__body">
               <div>
                 <h3>Tripwire</h3>
@@ -95,25 +154,41 @@
           </a>
           <a class="tile tile--c reveal" href="#mesh">
             <div class="ph ph--media" style="overflow:hidden;">
-              <img src="assets/img/spider-mesh-bg.jpg" alt="Aerial forest road with animated Spider Mesh sensor network overlay" style="object-fit:cover;width:100%;height:100%;display:block;" loading="lazy">
-              <canvas id="spider-mesh-tile-canvas" width="600" height="800" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
+              <img src="assets/img/spider-mesh-bg.jpg"
+                alt="Aerial forest road with animated SpiderMesh sensor network overlay"
+                style="object-fit:cover;width:100%;height:100%;display:block;" loading="lazy">
+              <canvas id="spider-mesh-tile-canvas" width="600" height="800"
+                style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
             </div>
             <div class="tile__body">
               <div>
-                <h3>Spider Mesh</h3>
+                <h3>SpiderMesh</h3>
                 <p>Proprietary smart mesh linking every sensor.</p>
               </div>
               <span class="tile__arrow" aria-hidden="true">→</span>
             </div>
           </a>
+          <div class="tile tile--e reveal">
+            <img class="ph" src="assets/img/thermo.jpg"
+              alt="Thermal camera view of a road at night with detection boxes labelled person and car"
+              style="object-fit:cover;width:100%;height:100%" loading="lazy">
+            <div class="tile__body">
+              <div>
+                <h3>Thermal</h3>
+                <p>AI-enabled thermal camera that tells people from cars. In development.</p>
+              </div>
+            </div>
+          </div>
           <a class="tile tile--d reveal" href="#attritable">
             <div class="ph ph--media" data-pelican-scene>
-              <canvas aria-label="Animated 3D Pelican 1600 deployment case containing 8 Lurker seismic sensors, 4 Tripwire PIR sensors, stowed antennas, and a ruggedized iPad" style="width:100%;height:100%;display:block;"></canvas>
+              <canvas
+                aria-label="Animated 3D Pelican 1600 deployment case containing 8 Lurker seismic sensors, 4 Tripwire PIR sensors, stowed antennas, and a ruggedized iPad"
+                style="width:100%;height:100%;display:block;"></canvas>
             </div>
             <div class="tile__body">
               <div>
                 <h3>Attritable by design</h3>
-                <p>Supplied in field cases or in bulk — built to deploy at scale and lose without consequence.</p>
+                <p>Designed to ship in field cases or in bulk, and cheap enough to leave behind.</p>
               </div>
               <span class="tile__arrow" aria-hidden="true">→</span>
             </div>
@@ -122,46 +197,58 @@
       </div>
     </section>
 
-    <!-- ===================== ATTRITABLE ===================== -->
     <section class="section" id="attritable">
       <div class="wrap">
-        <span class="eyebrow mono reveal">Attritable by design</span>
-        <p class="statement reveal todo" style="margin-top:24px">Coverage should scale with quantity, <span>not with the price of a single sensor.</span></p>
+        <p class="statement reveal" style="margin-top:24px">Coverage should scale with quantity, <span>not with the
+            price of a single sensor.</span></p>
         <div class="principles">
           <div class="principle reveal">
-            <span class="num mono">01</span>
-            <h3 class="todo">Deploy in numbers</h3>
-            <p class="todo">A low unit cost means you can saturate an area instead of rationing a few expensive sensors.</p>
+            <span class="num mono">I</span>
+            <h3>Deploy in numbers</h3>
+            <p>Cover every approach instead of choosing which one to watch.</p>
           </div>
           <div class="principle reveal">
-            <span class="num mono">02</span>
-            <h3 class="todo">Leave them behind</h3>
-            <p class="todo">Lost, damaged or abandoned units are an expected cost of operating, not a failure.</p>
+            <span class="num mono">II</span>
+            <h3>Leave them behind</h3>
+            <p>A sensor you can afford to lose is one nobody has to go back for.</p>
           </div>
           <div class="principle reveal">
-            <span class="num mono">03</span>
-            <h3 class="todo">One network</h3>
-            <p class="todo">Lurker and Tripwire both report over Spider Mesh, so seismic and infrared detections arrive in one place.</p>
+            <span class="num mono">III</span>
+            <h3>One network</h3>
+            <p>Seismic and infrared detections arrive in one place.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ===================== LURKER ===================== -->
     <section class="section product" id="lurker">
       <div class="wrap">
         <div class="product__grid">
           <div class="product__copy reveal">
-            <div class="product__index mono"><b>01</b><span>/ 03</span><span class="eyebrow">Seismic sensor</span></div>
             <h2>Lurker</h2>
-            <p class="lede todo">Lurker listens through the ground. Staked into the soil, it picks up the vibration of footsteps and vehicles and reports detections over Spider Mesh.</p>
+            <p class="lede">Lurker listens through the ground. Staked into the soil, it picks up the vibration of
+              footsteps and vehicles and reports detections over SpiderMesh.</p>
             <dl class="specs">
-              <div><dt>Detection range · personnel</dt><dd>10 m (roadside)</dd></div>
-              <div><dt>Detection range · vehicles</dt><dd>30+ m</dd></div>
-              <div><dt>Battery life</dt><dd>10+ days (ext. pack available)</dd></div>
-              <div><dt>Weight</dt><dd>Undisclosed (battery-dependent)</dd></div>
-              <div><dt>Dimensions</dt><dd>9 × 9 × 12 cm</dd></div>
-              <div><dt>Emplacement</dt><dd>Ground spike</dd></div>
+              <div>
+                <dt>Detection range · personnel</dt>
+                <dd>10 m (roadside)</dd>
+              </div>
+              <div>
+                <dt>Detection range · vehicles</dt>
+                <dd>30+ m</dd>
+              </div>
+              <div>
+                <dt>Battery life</dt>
+                <dd>10+ days (ext. pack available)</dd>
+              </div>
+              <div>
+                <dt>Dimensions</dt>
+                <dd>9 × 9 × 12 cm</dd>
+              </div>
+              <div>
+                <dt>Emplacement</dt>
+                <dd>Ground spike</dd>
+              </div>
             </dl>
           </div>
 
@@ -169,38 +256,51 @@
             <div class="viewer__grid"></div>
             <canvas aria-label="Interactive 3D model of the Lurker seismic sensor. Drag to rotate."></canvas>
             <div class="viewer__frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-            <div class="viewer__hud viewer__hud--top"><span class="live">Lurker · 3D</span><span class="todo">Model no. —</span></div>
-            <div class="viewer__hud viewer__hud--bottom">
-              <span><span class="drag-hint">Drag to rotate</span><span class="touch-hint">Tap to rotate</span></span>
-              <div class="viewer__btns"><button type="button" data-action="wire" aria-pressed="false">Wire</button><button type="button" data-action="reset">Reset</button></div>
-            </div>
             <div class="viewer__loading">Loading model…</div>
           </div>
         </div>
 
         <div class="strip">
-          <img class="ph reveal" src="assets/img/lurker-roadside.jpg" alt="Lurker seismic sensor deployed in roadside grass" style="object-fit:cover;width:100%;height:100%" loading="lazy">
-          <img class="ph reveal" src="assets/img/lurker-detail-leaves.jpg" alt="Close-up of Lurker sensor nestled in forest leaf litter" style="object-fit:cover;width:100%;height:100%" loading="lazy">
-          <img class="ph reveal" src="assets/img/lurker-field.jpg" alt="Lurker sensor emplaced in tall field grass" style="object-fit:cover;width:100%;height:100%" loading="lazy">
+          <img class="ph reveal" src="assets/img/lurker-roadside.jpg"
+            alt="Lurker seismic sensor deployed in roadside grass" style="object-fit:cover;width:100%;height:100%"
+            loading="lazy">
+          <img class="ph reveal" src="assets/img/lurker-detail-leaves.jpg"
+            alt="Close-up of Lurker sensor nestled in forest leaf litter"
+            style="object-fit:cover;width:100%;height:100%" loading="lazy">
+          <img class="ph reveal" src="assets/img/lurker-field.jpg" alt="Lurker sensor emplaced in tall field grass"
+            style="object-fit:cover;width:100%;height:100%" loading="lazy">
         </div>
       </div>
     </section>
 
-    <!-- ===================== TRIPWIRE ===================== -->
     <section class="section product product--flip" id="tripwire">
       <div class="wrap">
         <div class="product__grid">
           <div class="product__copy reveal">
-            <div class="product__index mono"><b>02</b><span>/ 03</span><span class="eyebrow">Passive infrared sensor</span></div>
             <h2>Tripwire</h2>
-            <p class="lede">Tripwire watches a line. Its passive infrared sensor detects heat crossing its field of view, and because it is passive, it emits nothing to be found.</p>
+            <p class="lede">Tripwire watches a line. A passive infrared sensor detects heat crossing its narrow field of
+              view. The sensor sends out no beam that could give it away, and reports over SpiderMesh.</p>
             <dl class="specs">
-              <div><dt>Detection range</dt><dd>50+ m</dd></div>
-              <div><dt>Field of view</dt><dd>&lt; 5° (narrow beam)</dd></div>
-              <div><dt>Battery life</dt><dd>10+ days (shared with Lurker)</dd></div>
-              <div><dt>Weight</dt><dd>Undisclosed (battery-dependent)</dd></div>
-              <div><dt>Dimensions</dt><dd>14 × 7 × 9 cm</dd></div>
-              <div><dt>Mounting</dt><dd>Velcro, tape, zip ties</dd></div>
+              <div>
+                <dt>Detection range</dt>
+                <dd>50+ m</dd>
+              </div>
+              <div>
+                <dt>Field of view</dt>
+                <dd>&lt; 5° (narrow beam)</dd>
+              </div>
+              <div>
+                <dt>Battery life</dt>
+                <dd>10+ days</dd>
+              </div>
+              <div>
+                <dt>Dimensions</dt>
+                <dd>14 × 7 × 9 cm</dd>
+              </div>
+              <div>
+                <dt>Mounting</dt>
+                <dd>Velcro, tape, zip ties</dd>
+              </div>
             </dl>
           </div>
 
@@ -208,41 +308,37 @@
             <div class="viewer__grid"></div>
             <canvas aria-label="Interactive 3D model of the Tripwire passive infrared sensor. Drag to rotate."></canvas>
             <div class="viewer__frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-            <div class="viewer__hud viewer__hud--top"><span class="live">Tripwire · 3D</span><span class="todo">Model no. —</span></div>
-            <div class="viewer__hud viewer__hud--bottom">
-              <span><span class="drag-hint">Drag to rotate</span><span class="touch-hint">Tap to rotate</span></span>
-              <div class="viewer__btns"><button type="button" data-action="wire" aria-pressed="false">Wire</button><button type="button" data-action="reset">Reset</button></div>
-            </div>
             <div class="viewer__loading">Loading model…</div>
           </div>
         </div>
 
         <div class="strip">
-          <img class="ph reveal" src="assets/img/tripwire-bush.jpg" alt="Tripwire PIR sensor concealed in evergreen treeline" style="object-fit:cover;width:100%;height:100%" loading="lazy">
-          <img class="ph reveal" src="assets/img/tripwire-tree.jpg" alt="Tripwire sensor strapped to a tree trunk near a stream" style="object-fit:cover;width:100%;height:100%" loading="lazy">
-          <img class="ph reveal" src="assets/img/tripwire-face.jpg" alt="Close-up of Tripwire PIR sensor lens mounted on a tree" style="object-fit:cover;width:100%;height:100%" loading="lazy">
+          <img class="ph reveal" src="assets/img/tripwire-bush.jpg"
+            alt="Tripwire PIR sensor concealed in evergreen treeline" style="object-fit:cover;width:100%;height:100%"
+            loading="lazy">
+          <img class="ph reveal" src="assets/img/tripwire-tree.jpg"
+            alt="Tripwire sensor strapped to a tree trunk near a stream" style="object-fit:cover;width:100%;height:100%"
+            loading="lazy">
+          <img class="ph reveal" src="assets/img/tripwire-face.jpg"
+            alt="Close-up of Tripwire PIR sensor lens mounted on a tree" style="object-fit:cover;width:100%;height:100%"
+            loading="lazy">
         </div>
       </div>
     </section>
 
-    <!-- ===================== SPIDER MESH ===================== -->
     <section class="section product" id="mesh">
       <div class="wrap">
         <div class="mesh__head">
           <div class="reveal">
-            <div class="product__index mono"><b>03</b><span>/ 03</span><span class="eyebrow">Network</span></div>
-            <h2>Spider Mesh</h2>
+            <h2>SpiderMesh</h2>
           </div>
-          <p class="lede reveal todo">Lurker and Tripwire talk to each other. When one sensor detects something, the event hops from node to node across Spider Mesh, our proprietary smart mesh.</p>
+          <p class="lede reveal">Lurker and Tripwire report over SpiderMesh, our own radio network. A detection hops from sensor
+            to sensor until it reaches you, so sensors can sit beyond the range of a single radio link.</p>
         </div>
 
         <div class="viewer viewer--scene reveal" id="mesh-scene">
-          <canvas aria-label="Interactive 3D map of a Spider Mesh deployment. Drag to rotate."></canvas>
+          <canvas aria-label="Interactive 3D map of a SpiderMesh deployment. Drag to rotate."></canvas>
           <div class="viewer__frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-          <div class="viewer__hud viewer__hud--top">
-            <span class="live">Spider Mesh · simulated</span>
-            <span class="scene-status" id="scene-status">Monitoring</span>
-          </div>
           <div class="viewer__hud viewer__hud--bottom">
             <div class="legend">
               <span class="l-lurker"><i></i>Lurker</span>
@@ -250,29 +346,39 @@
               <span class="l-link"><i></i>Mesh link</span>
               <span class="l-alert"><i></i>Detection</span>
             </div>
-            <div class="viewer__btns"><button type="button" data-action="links" aria-pressed="true">Links</button><button type="button" data-action="reset">Reset</button></div>
           </div>
           <div class="viewer__loading">Loading scene…</div>
         </div>
 
         <dl class="specs specs--wide reveal" style="margin-top:40px">
-          <div><dt>Range per hop</dt><dd>1+ km</dd></div>
-          <div><dt>Nodes per network</dt><dd>Up to 60,000</dd></div>
-          <div><dt>Alert latency</dt><dd>1 s per hop</dd></div>
-          <div><dt>Integration</dt><dd>ATAK compatible systems</dd></div>
+          <div>
+            <dt>Range per hop</dt>
+            <dd>1+ km</dd>
+          </div>
+          <div>
+            <dt>Nodes per network</dt>
+            <dd>Up to 60,000</dd>
+          </div>
+          <div>
+            <dt>Alert latency</dt>
+            <dd>1 s per hop</dd>
+          </div>
+          <div>
+            <dt>Integration</dt>
+            <dd>CoT via base station</dd>
+          </div>
         </dl>
       </div>
     </section>
 
-    <!-- ===================== CONTACT ===================== -->
     <section class="section contact" id="contact">
       <div class="wrap">
-        <span class="eyebrow mono reveal">Contact</span>
         <h2 class="reveal" style="margin-top:24px">Talk to <span>us.</span></h2>
         <div class="contact__row reveal">
-          <p class="todo">For evaluations, pilots and procurement enquiries.</p>
+          <p>Sicarius is now at a pilot stage. We are looking for partners for field evaluation and licensing.</p>
           <!-- TODO: confirm address -->
-          <a class="btn btn--solid" href="mailto:contact@sicarius.ch">contact@sicarius.ch <span class="arrow">→</span></a>
+          <a class="btn btn--solid" href="mailto:contact@sicarius.ch">contact@sicarius.ch <span
+              class="arrow">→</span></a>
         </div>
       </div>
     </section>
@@ -280,21 +386,13 @@
 
   <footer class="site-footer">
     <div class="wrap">
-      <a href="#top" class="wordmark" aria-label="Sicarius — back to top"><span class="glyph" aria-hidden="true"></span>Sicarius</a>
-      <nav class="mono">
-        <a href="#lurker">Lurker</a>
-        <a href="#tripwire">Tripwire</a>
-        <a href="#mesh">Spider Mesh</a>
-        <a href="#contact">Contact</a>
-      </nav>
+      <a href="#top" class="wordmark" aria-label="Sicarius — back to top"><span class="glyph"
+          aria-hidden="true"></span>Sicarius</a>
       <span class="mono">© 2026 Sicarius</span>
     </div>
   </footer>
 
   <script src="assets/js/site.js"></script>
-  <script type="module" src="assets/js/viewer.js"></script>
-  <script type="module" src="assets/js/mesh-scene.js"></script>
-  <script type="module" src="assets/js/pelican-scene.js"></script>
   <script>
     (() => {
       const c = document.getElementById('spider-mesh-tile-canvas');
@@ -309,8 +407,8 @@
         [0.42, -0.12], [0.65, -0.10], [0.55, 1.12], [0.25, 1.12]
       ].map(([nx, ny]) => [nx * W, ny * H]);
       const links = [
-        [0,1],[0,2],[1,3],[2,3],[3,4],[3,5],[4,6],[5,6],[6,7],[1,4],[2,5],
-        [0,8],[2,9],[6,10],[7,11]
+        [0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6], [6, 7], [1, 4], [2, 5],
+        [0, 8], [2, 9], [6, 10], [7, 11]
       ];
       function draw() {
         t += 0.02;
@@ -337,10 +435,14 @@
           ctx.fillStyle = i === 6 ? '#ffffff' : '#ff8c24';
           ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill();
         });
-        requestAnimationFrame(draw);
+        raf = visible && !document.hidden ? requestAnimationFrame(draw) : 0;
       }
-      draw();
+      let raf = 0, visible = false;
+      const resume = () => { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(draw); };
+      new IntersectionObserver(([e]) => { visible = e.isIntersecting; resume(); }).observe(c);
+      document.addEventListener('visibilitychange', resume);
     })();
   </script>
 </body>
+
 </html>
