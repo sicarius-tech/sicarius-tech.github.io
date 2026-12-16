@@ -8,7 +8,58 @@
   <meta name="description"
     content="Sicarius develops low-cost, attritable ground sensors: Lurker (seismic) and Tripwire (passive infrared), linked by SpiderMesh. Prototypes built in Switzerland.">
   <meta name="theme-color" content="#0a0a0a">
-  <meta name="robots" content="noindex, nofollow">
+  <link rel="canonical" href="https://sicarius.ch/">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Sicarius">
+  <meta property="og:title" content="Sicarius - Attritable Ground Sensors">
+  <meta property="og:description"
+    content="Seismic and infrared ground sensors linked by SpiderMesh. Low-cost, attritable area coverage built in Switzerland.">
+  <meta property="og:url" content="https://sicarius.ch/">
+  <meta property="og:image" content="https://sicarius.ch/assets/img/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sicarius - Attritable Ground Sensors">
+  <meta name="twitter:description"
+    content="Seismic and infrared ground sensors linked by SpiderMesh. Low-cost, attritable area coverage built in Switzerland.">
+  <meta name="twitter:image" content="https://sicarius.ch/assets/img/og-image.jpg">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://sicarius.ch/#organization",
+          "name": "Sicarius",
+          "url": "https://sicarius.ch/",
+          "email": "contact@sicarius.ch",
+          "description": "Swiss developer of low-cost, attritable unattended ground sensors linked by SpiderMesh."
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://sicarius.ch/#website",
+          "url": "https://sicarius.ch/",
+          "name": "Sicarius - Attritable Ground Sensors",
+          "publisher": { "@id": "https://sicarius.ch/#organization" }
+        },
+        {
+          "@type": "Product",
+          "name": "Lurker",
+          "description": "Attritable seismic ground sensor detecting footsteps and vehicles over SpiderMesh.",
+          "brand": { "@id": "https://sicarius.ch/#organization" },
+          "image": "https://sicarius.ch/assets/img/lurker-soil.jpg"
+        },
+        {
+          "@type": "Product",
+          "name": "Tripwire",
+          "description": "Passive infrared (PIR) perimeter ground sensor detecting heat across a narrow field of view over SpiderMesh.",
+          "brand": { "@id": "https://sicarius.ch/#organization" },
+          "image": "https://sicarius.ch/assets/img/tripwire-treeline.jpg"
+        }
+      ]
+    }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -203,7 +254,7 @@
 
           <div class="viewer reveal" data-model="assets/models/lurker.glb" data-variant="lurker">
             <div class="viewer__grid"></div>
-            <canvas></canvas>
+            <canvas aria-label="Interactive 3D model of the Lurker seismic sensor. Drag to rotate."></canvas>
             <div class="viewer__frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
             <div class="viewer__loading">Loading model…</div>
           </div>
